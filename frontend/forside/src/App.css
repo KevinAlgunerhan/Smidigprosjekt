@@ -1,0 +1,503 @@
+/* ---------- Grunnoppsett ---------- */
+* {
+  box-sizing: border-box;
+}
+body {
+  margin: 0;
+  font-family: "Manrope", system-ui, sans-serif;
+  color: #fff;
+  background: #0b1220;
+}
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+.page {
+  position: relative;
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+
+/* ---------- Lysbilder i bakgrunnen ---------- */
+.slideshow {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+}
+.slide {
+  position: absolute;
+  inset: 0;
+  background-size: cover;
+  background-position: center;
+  opacity: 0;
+  transition: opacity 1.6s ease;
+}
+.slide.active {
+  opacity: 1;
+  animation: zoom 8s ease-out forwards;
+}
+@keyframes zoom {
+  from {
+    transform: scale(1);
+  }
+  to {
+    transform: scale(1.1);
+  }
+}
+
+/* Mørk toning så teksten blir lett å lese */
+.slide-shade {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    180deg,
+    rgba(8, 12, 24, 0.75) 0%,
+    rgba(8, 12, 24, 0.35) 40%,
+    rgba(8, 12, 24, 0.85) 100%
+  );
+}
+.dots {
+  position: absolute;
+  right: 24px;
+  bottom: 24px;
+  display: flex;
+  gap: 8px;
+  z-index: 2;
+}
+.dot {
+  width: 10px;
+  height: 10px;
+  padding: 0;
+  border: 0;
+  border-radius: 99px;
+  background: rgba(255, 255, 255, 0.4);
+  cursor: pointer;
+  transition:
+    width 0.3s,
+    background 0.3s;
+}
+.dot.on {
+  width: 28px;
+  background: #fff;
+}
+
+/* ---------- Toppmeny ---------- */
+.topbar {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+  padding: 20px 5vw;
+}
+.logo {
+  font-size: 26px;
+  font-weight: 800;
+  letter-spacing: -0.5px;
+}
+.logo span {
+  color: #38bdf8;
+}
+nav {
+  display: flex;
+  gap: 22px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+nav a {
+  opacity: 0.85;
+  font-weight: 600;
+}
+nav a:hover {
+  opacity: 1;
+}
+nav .login {
+  padding: 8px 18px;
+  border: 1px solid rgba(255, 255, 255, 0.5);
+  border-radius: 99px;
+}
+
+/* ---------- Hovedfelt ---------- */
+.hero {
+  position: relative;
+  z-index: 1;
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 9vh 5vw 60px; /* 9vh = overskriften står litt ned fra toppen */
+  text-align: center;
+}
+h1 {
+  margin: 0 auto;
+  max-width: 820px;
+  font-size: clamp(34px, 6vw, 64px);
+  line-height: 1.05;
+  font-weight: 800;
+  letter-spacing: -1.5px;
+  text-wrap: balance;
+  animation: rise 0.9s ease both;
+}
+.lead {
+  font-size: 18px;
+  opacity: 0.85;
+  margin: 18px auto 30px;
+  max-width: 560px;
+  animation: rise 0.9s 0.15s ease both;
+}
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(24px);
+  }
+}
+
+.search {
+  display: flex;
+  max-width: 620px;
+  margin: 0 auto;
+  background: rgba(255, 255, 255, 0.95);
+  border-radius: 99px;
+  padding: 6px;
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.35);
+  animation: rise 0.9s 0.3s ease both;
+}
+.search input {
+  flex: 1;
+  min-width: 0;
+  border: 0;
+  background: none;
+  outline: none;
+  padding: 0 20px;
+  font: inherit;
+  font-size: 16px;
+  color: #0f172a;
+}
+.search button {
+  border: 0;
+  border-radius: 99px;
+  padding: 14px 28px;
+  cursor: pointer;
+  background: #0ea5e9;
+  color: #fff;
+  font: inherit;
+  font-weight: 800;
+}
+.search button:hover {
+  background: #0284c7;
+}
+
+/* ---------- Prosjektvalg ---------- */
+.projects {
+  margin-top: 56px;
+}
+.projects h2 {
+  font-size: 15px;
+  font-weight: 600;
+  opacity: 0.8;
+  margin: 0 0 6px;
+}
+.houses {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.hint {
+  font-size: 14px;
+  opacity: 0.65;
+  margin: 4px 0 0;
+}
+
+/* ---------- 3D-huset ----------
+   Huset er en boks (4 vegger) + to trekanter (gavler) + to takflater.
+   Alle delene står midt i .house og flyttes ut med transform.
+   Mål: bredde 120, høyde 90, dybde 120, takhøyde 50 (px)            */
+.scene {
+  width: 190px;
+  height: 250px;
+  perspective: 800px;
+  position: relative;
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+  border-radius: 24px;
+  outline: none;
+  transition: background 0.3s;
+}
+.scene.grabbing {
+  cursor: grabbing;
+}
+.scene:hover,
+.scene:focus-visible {
+  background: rgba(255, 255, 255, 0.06);
+}
+.scene.selected {
+  background: rgba(255, 255, 255, 0.12);
+  box-shadow: inset 0 0 0 2px rgba(255, 255, 255, 0.7);
+}
+
+.house,
+.spinner {
+  position: absolute;
+  transform-style: preserve-3d;
+}
+.house {
+  left: 50%;
+  top: 47%;
+  width: 0;
+  height: 0;
+}
+.spinner {
+  inset: 0;
+}
+.spinner.spin {
+  animation: spin 1.3s cubic-bezier(0.45, 0, 0.2, 1);
+}
+@keyframes spin {
+  from {
+    transform: rotateY(0);
+  }
+  to {
+    transform: rotateY(360deg);
+  }
+}
+.scene.selected .spinner:not(.spin) {
+  animation: float 3s ease-in-out infinite;
+}
+@keyframes float {
+  50% {
+    transform: translateY(-8px);
+  }
+}
+
+/* Alle flater: midten av flaten = midten av huset */
+.face,
+.gable,
+.roof,
+.shadow {
+  position: absolute;
+  left: 0;
+  top: 0;
+  backface-visibility: hidden;
+}
+
+.face {
+  width: 120px;
+  height: 90px;
+  margin: -45px 0 0 -60px;
+  background: var(--wall);
+  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.12);
+}
+.front {
+  transform: translateZ(60px);
+}
+.back {
+  transform: rotateY(180deg) translateZ(60px);
+  filter: brightness(0.8);
+}
+.side-left {
+  transform: rotateY(-90deg) translateZ(60px);
+  filter: brightness(0.88);
+}
+.side-right {
+  transform: rotateY(90deg) translateZ(60px);
+  filter: brightness(0.75);
+}
+
+/* Dør og vinduer på fronten */
+.door {
+  position: absolute;
+  bottom: 0;
+  left: 50%;
+  width: 26px;
+  height: 46px;
+  margin-left: -13px;
+  background: var(--roof);
+  border-radius: 13px 13px 0 0;
+}
+.door::after {
+  /* dørhåndtak */
+  content: "";
+  position: absolute;
+  right: 5px;
+  top: 24px;
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: #fde68a;
+}
+.window {
+  position: absolute;
+  top: 22px;
+  left: 12px;
+  width: 24px;
+  height: 24px;
+  background: linear-gradient(135deg, #bae6fd, #38bdf8);
+  border: 3px solid #fff;
+  box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.15);
+}
+.window.w-right {
+  left: auto;
+  right: 12px;
+}
+.window.mid {
+  left: 50%;
+  margin-left: -12px;
+}
+
+/* Gavler = trekanten over front- og bakveggen */
+.gable {
+  width: 120px;
+  height: 50px;
+  margin: -25px 0 0 -60px;
+  background: var(--wall);
+  clip-path: polygon(50% 0, 100% 100%, 0 100%);
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  font-weight: 800;
+  font-size: 22px;
+  color: var(--roof);
+  padding-bottom: 2px;
+}
+.front-gable {
+  transform: translateY(-70px) translateZ(60px);
+}
+.back-gable {
+  transform: translateY(-70px) rotateY(180deg) translateZ(60px);
+  filter: brightness(0.8);
+}
+
+/* Takflatene (vippet 39.8 grader = takvinkelen) */
+.roof {
+  width: 86px;
+  height: 136px;
+  margin: -68px 0 0 -43px;
+  background: repeating-linear-gradient(
+    90deg,
+    var(--roof) 0 10px,
+    color-mix(in srgb, var(--roof), #000 15%) 10px 12px
+  );
+  backface-visibility: visible;
+}
+.roof-left {
+  transform: translate(-30px, -70px) rotateZ(-39.8deg) rotateX(90deg);
+}
+.roof-right {
+  transform: translate(30px, -70px) rotateZ(39.8deg) rotateX(90deg);
+  filter: brightness(0.8);
+}
+
+/* Skygge på bakken */
+.shadow {
+  width: 200px;
+  height: 200px;
+  margin: -100px 0 0 -100px;
+  transform: translateY(46px) rotateX(90deg);
+  background: radial-gradient(closest-side, rgba(0, 0, 0, 0.45), transparent);
+  backface-visibility: visible;
+}
+
+.label {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 14px;
+  display: grid;
+  line-height: 1.3;
+}
+.label b {
+  font-size: 16px;
+}
+.label span {
+  font-size: 14px;
+  opacity: 0.75;
+}
+
+/* ---------- Info om valgt prosjekt ---------- */
+.info {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  flex-wrap: wrap;
+  max-width: 760px;
+  margin: 28px auto 0;
+  padding: 18px 20px;
+  background: rgba(255, 255, 255, 0.12);
+  backdrop-filter: blur(14px);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  border-radius: 22px;
+  text-align: left;
+  animation: rise 0.5s ease both;
+}
+.info-letter {
+  width: 56px;
+  height: 56px;
+  border-radius: 16px;
+  flex: none;
+  display: grid;
+  place-items: center;
+  font-size: 26px;
+  font-weight: 800;
+}
+.info-text {
+  flex: 1;
+  min-width: 180px;
+}
+.info-text h3 {
+  margin: 0;
+  font-size: 22px;
+}
+.info-text p {
+  margin: 2px 0 0;
+  opacity: 0.8;
+}
+.info-price small {
+  display: block;
+  opacity: 0.7;
+}
+.info-price strong {
+  font-size: 20px;
+  white-space: nowrap;
+}
+.info-btn {
+  background: #fff;
+  color: #0f172a;
+  font-weight: 800;
+  padding: 12px 22px;
+  border-radius: 99px;
+}
+.info-btn:hover {
+  background: #e0f2fe;
+}
+.info-btn.disabled,
+.info-btn.disabled:hover {
+  background: rgba(255, 255, 255, 0.55);
+  color: #64748b;
+  cursor: not-allowed;
+}
+
+/* ---------- Mobil ---------- */
+@media (max-width: 600px) {
+  nav a:not(.login) {
+    display: none;
+  }
+  .scene {
+    width: 150px;
+    height: 220px;
+  }
+  .search button {
+    padding: 12px 18px;
+  }
+}
+
+/* Mindre bevegelse for de som har skrudd det av */
+@media (prefers-reduced-motion: reduce) {
+  .slide.active,
+  .spinner.spin,
+  .scene.selected .spinner {
+    animation: none;
+  }
+}

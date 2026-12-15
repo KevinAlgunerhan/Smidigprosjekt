@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="no">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="stylesheet" href="/frontend/login.css">
+  <title>Registrer bruker</title>
+</head>
+<body>
+  <a class="back-button" href="/" aria-label="Tilbake til forsiden">
+    <span aria-hidden="true">&larr;</span> Tilbake
+  </a>
+
+  <main class="login-card" aria-labelledby="register-title">
+    <a class="brand" href="login.html" aria-label="Gå til innlogging">
+      <span class="brand-mark" aria-hidden="true">A</span>
+      Eiers boligvelgeren
+    </a>
+
+    <h2 id="register-title">Opprett konto</h2>
+    <p class="subtitle">Registrer en ny bruker.</p>
+
+    <form id="register-form">
+      <div class="field">
+        <label for="name">Navn</label>
+        <input id="name" name="name" type="text" autocomplete="name" placeholder="Fullt navn" required>
+      </div>
+
+      <div class="field">
+        <label for="email">E-post</label>
+        <input id="email" name="email" type="email" autocomplete="email" placeholder="E-post" required>
+      </div>
+
+      <div class="field">
+        <label for="password">Passord</label>
+        <div class="password-wrap">
+          <input id="password" name="password" type="password" autocomplete="new-password" minlength="6" placeholder="Minst 6 tegn" required>
+          <button class="toggle-password" type="button" aria-controls="password" aria-label="Vis passord">Vis</button>
+        </div>
+      </div>
+
+      <div class="field">
+        <label for="confirm-password">Bekreft passord</label>
+        <div class="password-wrap">
+          <input id="confirm-password" name="confirm-password" type="password" autocomplete="new-password" minlength="6" placeholder="Gjenta passord" required>
+          <button class="toggle-confirm-password" type="button" aria-controls="confirm-password" aria-label="Vis bekreftet passord">Vis</button>
+        </div>
+      </div>
+
+      <p id="error-message" class="error-message" role="alert" aria-live="polite"></p>
+      <p id="success-message" class="success-message" role="status" aria-live="polite"></p>
+      <button class="submit" type="submit">Registrer bruker</button>
+    </form>
+
+    <p class="register">Har du allerede konto? <a href="login.html">Logg inn</a></p>
+  </main>
+
+  <script src="/back-end/register.js"></script>
+</body>
+</html>

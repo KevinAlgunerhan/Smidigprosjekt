@@ -1,0 +1,390 @@
+
+/* FELLES BOLIGØNSKESIDER */
+
+.hw-page {
+  width: 100%;
+  min-height: 100vh;
+  padding: 35px 25px;
+  background: #ffffff;
+  font-family: Arial, Helvetica, sans-serif;
+  color: #000000;
+}
+
+.hw-page button {
+  font-family: inherit;
+  cursor: pointer;
+  transition: background 0.2s;
+}
+
+.hw-page button:disabled {
+  cursor: not-allowed;
+  opacity: 0.5;
+}
+
+.hw-page button:focus-visible {
+  outline: 3px solid #739bc3;
+  outline-offset: 3px;
+}
+
+
+/* TILBAKEKNAPP */
+
+.hw-back {
+  background: transparent;
+  border: none;
+  padding: 10px;
+  color: #526a7c;
+  font-size: 15px;
+}
+
+.hw-back:hover {
+  text-decoration: underline;
+}
+
+
+/* STEG 1 - MINE BOLIGØNSKER */
+
+.hw-wishes {
+  width: 100%;
+  max-width: 650px;
+  margin: 65px auto 0;
+  text-align: center;
+}
+
+.hw-wishes h1 {
+  font-size: 36px;
+  font-weight: 700;
+  margin: 0 0 40px;
+  color: #000000;
+}
+
+.hw-empty {
+  font-size: 16px;
+  color: #777777;
+  margin-top: 35px;
+}
+
+.hw-list {
+  display: flex;
+  flex-direction: column;
+  gap: 15px;
+  width: 100%;
+}
+
+
+/* BOLIGØNSKER */
+
+.hw-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 15px;
+  min-height: 55px;
+  width: 100%;
+  background: #d9d9d9;
+  border-radius: 5px;
+  padding: 15px 20px;
+  text-align: left;
+  color: #000000;
+  font-size: 15px;
+}
+
+
+/* FØRSTEPRIORITET */
+
+.hw-first-choice {
+  background: #d5e5fa;
+}
+
+.hw-apartment-name {
+  flex: 1;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+
+/* PRIORITERINGSPILER */
+
+.hw-arrows {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-shrink: 0;
+}
+
+.hw-arrows button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  border: none;
+  border-radius: 4px;
+  background: transparent;
+  color: #000000;
+  font-size: 25px;
+  line-height: 1;
+}
+
+.hw-arrows button:hover {
+  background: #00000012;
+}
+
+
+/* BEKREFT BOLIGØNSKER */
+
+.hw-confirm {
+  width: 100%;
+  min-height: 49px;
+  margin-top: 15px;
+  padding: 14px 20px;
+  border: none;
+  border-radius: 5px;
+  background: #d9ebd3;
+  color: #000000;
+  font-size: 16px;
+  font-weight: 500;
+}
+
+.hw-confirm:not(:disabled):hover {
+  background: #c5dfbd;
+}
+
+
+/* STEG 2 - FØR DU SENDER INN */
+
+.hw-review-page {
+  background: #f3f3f3;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.hw-review {
+  width: 100%;
+  max-width: 450px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  padding: 25px 0;
+}
+
+.hw-review h1 {
+  font-size: 32px;
+  color: #000000;
+  margin: 0 0 40px;
+  font-weight: 700;
+}
+
+.hw-checklist {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 20px;
+  width: 100%;
+  margin-bottom: 35px;
+}
+
+.hw-check-item {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 12px;
+  min-height: 48px;
+  width: 100%;
+  max-width: 280px;
+  padding: 14px 18px;
+  background: #d9ebd3;
+  border-radius: 6px;
+  font-size: 15px;
+  color: #000000;
+}
+
+.hw-check {
+  font-size: 18px;
+  font-weight: 600;
+}
+
+
+/* SEND VALG */
+
+.hw-send {
+  width: 100%;
+  max-width: 320px;
+  min-height: 52px;
+  padding: 15px 20px;
+  border: none;
+  border-radius: 6px;
+  background: #888888;
+  color: #ffffff;
+  font-size: 16px;
+  font-weight: 700;
+}
+
+.hw-send:not(:disabled):hover {
+  background: #707070;
+}
+
+
+/* AVBRYT */
+
+.hw-cancel {
+  background: transparent;
+  border: none;
+  color: #808080;
+  padding: 12px;
+  margin-top: 13px;
+  font-size: 15px;
+}
+
+.hw-cancel:hover {
+  text-decoration: underline;
+}
+
+.hw-error {
+  color: #b42318;
+  font-size: 14px;
+  margin: 15px 0 0;
+}
+
+
+/* STEG 3 - VALG SENDT */
+
+.hw-success {
+  width: 100%;
+  max-width: 650px;
+  min-height: calc(100vh - 70px);
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+}
+
+.hw-success-icon {
+  display: block;
+  width: 75px;
+  height: 75px;
+  margin-bottom: 25px;
+}
+
+.hw-success h1 {
+  font-size: 36px;
+  font-weight: 700;
+  margin: 0 0 20px;
+  color: #000000;
+}
+
+.hw-success-message {
+  font-size: 17px;
+  line-height: 1.6;
+  margin: 0;
+}
+
+.hw-success-info {
+  max-width: 460px;
+  margin: 65px 0 45px;
+  font-size: 16px;
+  line-height: 1.7;
+}
+
+
+/* TILBAKE TIL FORSIDEN */
+
+.hw-home {
+  width: 100%;
+  max-width: 420px;
+  min-height: 50px;
+  padding: 15px 22px;
+  background: #d9ebd3;
+  color: #000000;
+  border: none;
+  border-radius: 5px;
+  font-size: 16px;
+}
+
+.hw-home:not(:disabled):hover {
+  background: #c5dfbd;
+}
+
+/* Knappen beholder designet frem til
+   den kobles til den felles forsiden */
+
+.hw-home:disabled {
+  opacity: 1;
+  cursor: not-allowed;
+}
+
+.hw-demo-note {
+  margin-top: 25px;
+  color: #888888;
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+
+/* RESPONSIVT DESIGN */
+
+@media (max-width: 600px) {
+  .hw-page {
+    padding: 20px 15px;
+  }
+
+  .hw-wishes {
+    margin-top: 45px;
+  }
+
+  .hw-wishes h1,
+  .hw-success h1 {
+    font-size: 28px;
+  }
+
+  .hw-wishes h1 {
+    margin-bottom: 30px;
+  }
+
+  .hw-item {
+    padding: 12px;
+    gap: 8px;
+    font-size: 13px;
+  }
+
+  .hw-arrows {
+    gap: 3px;
+  }
+
+  .hw-arrows button {
+    width: 26px;
+    font-size: 22px;
+  }
+
+  .hw-review h1 {
+    font-size: 27px;
+  }
+
+  .hw-success {
+    min-height: calc(100vh - 40px);
+  }
+
+  .hw-success-info {
+    margin: 45px 0 30px;
+  }
+
+  .hw-success-message,
+  .hw-success-info {
+    font-size: 15px;
+  }
+
+  .hw-success-icon {
+    width: 65px;
+    height: 65px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hw-page * {
+    transition: none !important;
+  }
+}

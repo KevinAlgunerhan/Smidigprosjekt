@@ -1,0 +1,228 @@
+/* Felles design for toppstolpe og handlekurv på alle prosjektsidene.
+   Fargene følger prosjekt A/B (se --pa-* i ProjectA.css). */
+:root {
+  --ab-text: #253746;
+  --ab-muted: #657681;
+  --ab-border: #d8dfe3;
+  --ab-green: #d9ebd3;
+  --ab-green-hover: #c7dfbe;
+  --ab-blue: #d5e5fa;
+  --ab-panel: #f5f7f8;
+}
+
+.ab-no-scroll {
+  overflow: hidden;
+}
+
+/* ---------- Toppstolpe ---------- */
+.ab-bar {
+  position: sticky;
+  top: 0;
+  z-index: 50;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  min-height: 64px;
+  padding: 0 36px;
+  background: #ffffff;
+  border-bottom: 1px solid var(--ab-border);
+  font-family: Arial, Helvetica, sans-serif;
+  color: var(--ab-text);
+}
+
+.ab-brand {
+  font-size: 21px;
+  font-weight: 700;
+  letter-spacing: 0.4px;
+}
+
+.ab-back {
+  color: var(--ab-text);
+  font-weight: 600;
+  text-decoration: none;
+  padding: 10px 14px;
+  border-radius: 6px;
+  background: var(--ab-blue);
+  white-space: nowrap;
+}
+
+.ab-back:hover,
+.ab-back:focus-visible {
+  background: #c3d9f5;
+}
+
+.ab-cart {
+  border: none;
+  border-radius: 6px;
+  padding: 12px 20px;
+  background: var(--ab-green);
+  color: var(--ab-text);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.ab-cart:hover,
+.ab-cart:focus-visible {
+  background: var(--ab-green-hover);
+}
+
+/* ---------- Handlekurv-skuff ---------- */
+.ab-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: flex;
+  justify-content: flex-end;
+  background: rgba(37, 55, 70, 0.45);
+  font-family: Arial, Helvetica, sans-serif;
+  color: var(--ab-text);
+}
+
+.ab-overlay[hidden] {
+  display: none;
+}
+
+.ab-drawer {
+  width: min(420px, 100%);
+  height: 100%;
+  overflow-y: auto;
+  background: #ffffff;
+  box-shadow: -8px 0 24px rgba(37, 55, 70, 0.18);
+  padding: 20px 24px 32px;
+}
+
+.ab-drawer-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 8px;
+}
+
+.ab-drawer-head h2 {
+  margin: 0;
+  font-size: 22px;
+}
+
+.ab-sub,
+.ab-empty {
+  color: var(--ab-muted);
+  margin: 8px 0 16px;
+}
+
+.ab-wish-list {
+  list-style: none;
+  margin: 0 0 20px;
+  padding: 0;
+  display: grid;
+  gap: 10px;
+}
+
+.ab-wish {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 12px;
+  border: 1px solid var(--ab-border);
+  border-radius: 8px;
+  background: var(--ab-panel);
+}
+
+.ab-wish.first {
+  background: var(--ab-blue);
+  border-color: #b9d0f0;
+}
+
+.ab-wish-info {
+  flex: 1;
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+
+.ab-wish-info span {
+  color: var(--ab-muted);
+  font-size: 14px;
+}
+
+.ab-wish-info a {
+  color: var(--ab-text);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.ab-icon-btn {
+  min-width: 36px;
+  height: 36px;
+  border: 1px solid var(--ab-border);
+  border-radius: 6px;
+  background: #ffffff;
+  color: var(--ab-text);
+  cursor: pointer;
+}
+
+.ab-icon-btn:hover:not(:disabled) {
+  background: var(--ab-panel);
+}
+
+.ab-icon-btn:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.ab-primary,
+.ab-secondary {
+  width: 100%;
+  border: none;
+  border-radius: 6px;
+  padding: 14px 20px;
+  font: inherit;
+  font-weight: 600;
+  color: var(--ab-text);
+  cursor: pointer;
+}
+
+.ab-primary {
+  background: var(--ab-green);
+}
+
+.ab-primary:hover:not(:disabled) {
+  background: var(--ab-green-hover);
+}
+
+.ab-primary:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.ab-secondary {
+  background: var(--ab-panel);
+  border: 1px solid var(--ab-border);
+}
+
+.ab-success {
+  padding: 12px;
+  border-radius: 8px;
+  background: var(--ab-green);
+  font-weight: 600;
+}
+
+@media (max-width: 640px) {
+  .ab-bar {
+    padding: 0 16px;
+    gap: 8px;
+  }
+
+  .ab-brand {
+    display: none;
+  }
+
+  .ab-back,
+  .ab-cart {
+    font-size: 13px;
+    padding: 10px 12px;
+  }
+}

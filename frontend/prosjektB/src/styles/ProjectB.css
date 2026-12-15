@@ -1,0 +1,1548 @@
+/* 
+   PROSJEKT B - HARALD SOHLBERGSVEI 7
+*/
+
+.pb {
+  --text: #253746;
+  --muted: #657681;
+  --blue: #d5e5fa;
+  --blue-hover: #bfd6f2;
+  --green: #d9ebd3;
+  --green-hover: #c5debd;
+  --border: #dce3e8;
+  --surface: #f5f7f8;
+  --saving: #08743b;
+
+  width: 100%;
+  max-width: 1280px;
+  min-height: 100vh;
+  margin: 0 auto;
+  padding: 0 36px 40px;
+  background-color: #ffffff;
+  color: var(--text);
+}
+
+.pb h1,
+.pb h2,
+.pb h3 {
+  color: var(--text);
+}
+
+.pb h1 {
+  font-size: 34px;
+  margin: 15px 0;
+}
+
+.pb h2 {
+  font-size: 25px;
+  margin: 24px 0 12px;
+}
+
+.pb h3 {
+  font-size: 19px;
+  margin: 14px 0;
+}
+
+.pb p {
+  line-height: 1.6;
+}
+
+.pb button {
+  font: inherit;
+  cursor: pointer;
+  transition:
+    background-color 0.2s,
+    border-color 0.2s,
+    opacity 0.2s;
+}
+
+.pb button:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.pb button:focus-visible,
+.pb select:focus-visible,
+.pb input:focus-visible {
+  outline: 3px solid #739bc3;
+  outline-offset: 3px;
+}
+
+
+/* 
+   NAVIGASJON
+ */
+
+.pb-nav {
+  min-height: 76px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  border-bottom: 1px solid #e3e7ea;
+  margin-bottom: 32px;
+}
+
+.pb-nav > span {
+  font-size: 21px;
+  font-weight: 700;
+  letter-spacing: 0.4px;
+}
+
+.pb-nav button {
+  border: none;
+  border-radius: 6px;
+  background-color: var(--green);
+  color: var(--text);
+  padding: 12px 20px;
+  font-weight: 600;
+}
+
+.pb-nav button:hover {
+  background-color: var(--green-hover);
+}
+
+
+/* 
+   PROSJEKTOVERSKRIFT
+ */
+
+.pb-heading {
+  text-align: center;
+  margin-bottom: 30px;
+}
+
+.pb-heading h1 {
+  font-size: 35px;
+  font-weight: 700;
+}
+
+.pb-heading p {
+  color: var(--muted);
+  margin: 7px 0;
+}
+
+.pb-center {
+  text-align: center;
+}
+
+.pb-note {
+  font-size: 13px;
+  line-height: 1.6;
+  color: var(--muted);
+}
+
+.pb-back {
+  background: transparent;
+  border: none;
+  padding: 10px 0;
+  margin-bottom: 15px;
+  color: #526a7c;
+  font-size: 15px;
+}
+
+.pb-back:hover {
+  text-decoration: underline;
+}
+
+
+/* 
+   FELLES KNAPPER
+*/
+
+.pb-blue,
+.pb-green {
+  border: none;
+  border-radius: 6px;
+  padding: 13px 20px;
+  color: var(--text);
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.pb-blue {
+  background-color: var(--blue);
+}
+
+.pb-green {
+  background-color: var(--green);
+}
+
+.pb-blue:not(:disabled):hover {
+  background-color: var(--blue-hover);
+}
+
+.pb-green:not(:disabled):hover {
+  background-color: var(--green-hover);
+}
+
+
+/* 
+   FILTRERING
+ */
+
+.pb-filters {
+  display: grid;
+  grid-template-columns:
+    repeat(4, minmax(0, 1fr)) auto;
+  gap: 16px;
+  align-items: end;
+  padding: 22px;
+  margin: 28px 0 36px;
+  background-color: var(--surface);
+  border-radius: 10px;
+}
+
+.pb-filters label {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  color: var(--text);
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.pb-filters select {
+  width: 100%;
+  min-height: 43px;
+  border: 1px solid #cfd8df;
+  border-radius: 6px;
+  padding: 10px 12px;
+  background-color: #ffffff;
+  color: var(--text);
+  font-size: 14px;
+}
+
+.pb-reset {
+  min-height: 43px;
+  padding: 11px 17px;
+  background-color: #ffffff;
+  border: 1px solid #cfd8df;
+  border-radius: 6px;
+  color: #526a7c;
+}
+
+.pb-reset:hover {
+  background-color: #e5edf4;
+}
+
+
+/* 
+   BYGNINGSOVERSIKT
+*/
+
+.pb-building-section {
+  background-color: #f7f9fa;
+  border: 1px solid #e2e7ea;
+  border-radius: 12px;
+  padding: 26px;
+  margin-bottom: 40px;
+  text-align: center;
+}
+
+.pb-building-section h2 {
+  margin-top: 0;
+}
+
+.pb-building-section > p {
+  color: var(--muted);
+  font-size: 14px;
+  margin-bottom: 30px;
+}
+
+.pb-building {
+  position: relative;
+  width: 100%;
+  max-width: 650px;
+  margin: 40px auto 15px;
+  padding: 0 12px;
+}
+
+
+/* TAK OG TAKDETALJ */
+
+.pb-roof {
+  position: relative;
+  height: 21px;
+  background-color: #53636d;
+  border-radius: 4px 4px 0 0;
+  margin-left: 55px;
+}
+
+.pb-roof-detail {
+  position: absolute;
+  width: 24%;
+  height: 15px;
+  left: 38%;
+  bottom: 100%;
+  background-color: #77868e;
+  border-radius: 3px 3px 0 0;
+}
+
+
+/* FEM ETASJER */
+
+.pb-building-row {
+  display: grid;
+  grid-template-columns:
+    49px repeat(3, minmax(0, 1fr));
+  gap: 6px;
+  margin-bottom: 5px;
+}
+
+.pb-floor-label {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--muted);
+}
+
+
+/* LEILIGHETER I FASADEN */
+
+.pb-unit {
+  position: relative;
+  min-height: 95px;
+  padding: 10px 8px 7px;
+  background-color: #d8cbb9;
+  border: 2px solid #b7aa98;
+  border-radius: 2px;
+  color: #35434d;
+}
+
+.pb-unit strong {
+  display: block;
+  font-size: 13px;
+  margin-bottom: 8px;
+}
+
+
+/* MIDTSEKSJONEN AV BYGGET */
+
+.pb-middle-unit {
+  background-color: #c0c8c9;
+  border-color: #a1afb4;
+}
+
+
+/* HOVER-EFFEKT */
+
+.pb-unit:not(:disabled):hover,
+.pb-unit:not(:disabled):focus-visible {
+  background-color: #c1dbed;
+  border-color: #739db9;
+  transform: translateY(-2px);
+  z-index: 10;
+}
+
+.pb-unit.pb-muted {
+  opacity: 0.3;
+  filter: grayscale(0.7);
+}
+
+
+/* VINDUER OG BALKONGDØR */
+
+.pb-windows {
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  gap: 8px;
+  padding: 0 7px;
+}
+
+.pb-windows i {
+  display: block;
+  width: 26%;
+  height: 30px;
+  background-color: #8faebf;
+  border: 3px solid #f3f5f5;
+  box-shadow: inset 0 0 0 1px #657681;
+}
+
+.pb-windows i.pb-door {
+  height: 40px;
+  background-color: #a1bbc8;
+}
+
+
+/* BALKONGREKKVERK */
+
+.pb-balcony {
+  height: 13px;
+  margin: -2px 7px 0;
+  border: 1px solid #82919b;
+  border-top: 3px solid #647681;
+
+  background: repeating-linear-gradient(
+    90deg,
+    #82919b 0,
+    #82919b 2px,
+    #cbd5da 2px,
+    #cbd5da 12px
+  );
+}
+
+.pb-grass {
+  height: 15px;
+  background-color: #9caf91;
+  margin-left: 55px;
+  margin-top: -5px;
+  border-radius: 0 0 5px 5px;
+}
+
+
+/* 
+   HOVER-INFORMASJON
+ */
+
+.pb-tooltip {
+  display: none;
+  position: absolute;
+  left: 50%;
+  bottom: calc(100% + 12px);
+  transform: translateX(-50%);
+
+  width: max-content;
+  max-width: 260px;
+  padding: 14px 18px;
+
+  background-color: #253746;
+  color: #ffffff;
+  border-radius: 7px;
+  font-size: 13px;
+  line-height: 1.8;
+  text-align: left;
+
+  box-shadow: 0 5px 18px #00000025;
+  z-index: 20;
+  pointer-events: none;
+}
+
+.pb-tooltip::after {
+  content: "";
+  position: absolute;
+  top: 100%;
+  left: calc(50% - 7px);
+  border: 7px solid transparent;
+  border-top-color: #253746;
+}
+
+.pb-unit:not(:disabled):hover .pb-tooltip,
+.pb-unit:not(:disabled):focus-visible .pb-tooltip {
+  display: block;
+}
+
+
+/* FORKLARING AV FILTRERINGSFARGENE */
+
+.pb-building-legend {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: 22px;
+  margin-top: 23px;
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.pb-building-legend span {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+
+.pb-building-legend i {
+  display: inline-block;
+  width: 15px;
+  height: 15px;
+  border-radius: 3px;
+  border: 1px solid #b7aa98;
+}
+
+.pb-legend-available {
+  background-color: #d8cbb9;
+}
+
+.pb-legend-muted {
+  background-color: #d8cbb9;
+  opacity: 0.3;
+}
+
+
+/* 
+   LEILIGHETSKORT
+ */
+
+.pb-grid {
+  display: grid;
+  grid-template-columns:
+    repeat(3, minmax(0, 1fr));
+  gap: 24px;
+  margin: 28px 0;
+}
+
+.pb-card {
+  display: flex;
+  flex-direction: column;
+  padding: 20px;
+  background-color: #ffffff;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  box-shadow: 0 3px 10px #25374608;
+  transition: box-shadow 0.2s;
+}
+
+.pb-card:hover {
+  box-shadow: 0 5px 18px #25374615;
+}
+
+.pb-card h3 {
+  margin: 18px 0 9px;
+}
+
+.pb-card p {
+  font-size: 14px;
+  margin: 5px 0;
+}
+
+.pb-card .pb-blue {
+  width: 100%;
+  margin-top: auto;
+}
+
+.pb-card .pb-saving {
+  margin-bottom: 20px;
+}
+
+.pb-saving {
+  color: var(--saving);
+  font-weight: 700;
+}
+
+
+/* PLANTEGNING */
+
+.pb-plan {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-height: 360px;
+  padding: 8px;
+  background-color: var(--surface);
+  border-radius: 6px;
+}
+
+.pb-card .pb-plan {
+  max-height: 220px;
+}
+
+
+/* AVKRYSNING FOR SAMMENLIGNING */
+
+.pb-check {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 15px;
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.pb-check input {
+  width: 17px;
+  height: 17px;
+  accent-color: #527b9e;
+}
+
+.pb-check input:disabled {
+  cursor: not-allowed;
+}
+
+
+/* INGEN LEILIGHETER FUNNET */
+
+.pb-empty {
+  text-align: center;
+  padding: 35px 20px;
+  border: 1px dashed var(--border);
+  border-radius: 10px;
+  background-color: var(--surface);
+}
+
+.pb-empty p {
+  color: var(--muted);
+}
+
+
+/* 
+   DETALJSIDE
+ */
+
+.pb-detail-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 20px;
+  margin-bottom: 28px;
+}
+
+.pb-detail-header h1 {
+  margin-bottom: 10px;
+}
+
+.pb-detail-header p {
+  color: var(--muted);
+  margin-top: 0;
+}
+
+.pb-detail-header .pb-green {
+  min-height: 46px;
+}
+
+
+/* 
+   DETALJFANER
+ */
+
+.pb-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  border-bottom: 1px solid var(--border);
+  margin-bottom: 30px;
+}
+
+.pb-tabs button {
+  padding: 15px 20px;
+  background-color: transparent;
+  border: none;
+  border-bottom: 3px solid transparent;
+  color: var(--muted);
+  font-weight: 500;
+}
+
+.pb-tabs button:hover {
+  background-color: #f4f7fa;
+}
+
+.pb-tabs button.pb-tab-active {
+  background-color: #eaf1f7;
+  border-bottom-color: #739db9;
+  color: var(--text);
+  font-weight: 700;
+}
+
+.pb-detail-body {
+  min-height: 350px;
+  padding: 12px 0 30px;
+}
+
+
+/* 
+   OVERSIKT OVER LEILIGHETEN
+ */
+
+.pb-overview {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 36px;
+  align-items: start;
+}
+
+.pb-overview h2 {
+  margin-top: 0;
+}
+
+.pb-overview dl {
+  margin: 0 0 24px;
+}
+
+.pb-overview dl > div {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 15px;
+  padding: 12px 0;
+  border-bottom: 1px solid #e6ebef;
+}
+
+.pb-overview dt {
+  font-size: 14px;
+  color: var(--muted);
+}
+
+.pb-overview dd {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+
+/* 
+   PRIS OG BESPARELSE
+ */
+
+.pb-price {
+  display: grid;
+  grid-template-columns:
+    repeat(3, minmax(0, 1fr));
+  gap: 13px;
+  margin: 20px 0;
+}
+
+.pb-price > div {
+  padding: 20px 13px;
+  background-color: var(--surface);
+  border: 1px solid #e2e7ea;
+  border-radius: 8px;
+  text-align: center;
+}
+
+.pb-price small {
+  display: block;
+  margin-bottom: 10px;
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.pb-price strong {
+  display: block;
+  font-size: 17px;
+  line-height: 1.4;
+}
+
+.pb-price > div:last-child {
+  background-color: #edf6e9;
+  border-color: #d7e8d2;
+}
+
+
+/* 
+   KONTROLLER
+ */
+
+.pb-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  margin: 12px 0 20px;
+}
+
+.pb-controls button {
+  padding: 11px 16px;
+  background-color: #f2f5f7;
+  border: 1px solid #d8dfe3;
+  border-radius: 6px;
+  color: var(--text);
+  font-size: 14px;
+}
+
+.pb-controls button:hover {
+  background-color: #e1eaf1;
+}
+
+.pb-controls button.pb-active {
+  background-color: var(--blue);
+  border-color: #91b4d2;
+}
+
+.pb-controls label {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  font-size: 14px;
+}
+
+.pb-controls input[type="range"] {
+  accent-color: #688eae;
+  cursor: pointer;
+}
+
+
+/* 
+   INTERAKTIV 3D-MODELL
+ */
+
+.pb-model {
+  width: 100%;
+}
+
+.pb-model-stage {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  width: 100%;
+  min-height: 450px;
+  overflow: hidden;
+
+  background-color: #f1f4f6;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+
+  perspective: 1200px;
+}
+
+.pb-model-tilt {
+  width: 340px;
+  height: 255px;
+  transform-style: preserve-3d;
+  transform: rotateX(55deg);
+  transition: transform 0.5s ease;
+}
+
+
+/* VISNING OVENFRA */
+
+.pb-model-tilt.pb-top {
+  transform: rotateX(0deg);
+}
+
+
+/* ROTASJON OG ZOOM */
+
+.pb-model-rotation {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  transform-style: preserve-3d;
+
+  transform:
+    rotateZ(var(--angle, 30deg))
+    scale(var(--zoom, 1));
+}
+
+
+/* GULV */
+
+.pb-model-floor {
+  position: relative;
+  width: 100%;
+  height: 100%;
+
+  background-color: #d1b99b;
+  border: 3px solid #687681;
+  transform-style: preserve-3d;
+  box-shadow: 0 0 18px #00000015;
+}
+
+
+/* ROM */
+
+.pb-model-room {
+  position: absolute;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  border: 2px solid #687681;
+  background-color: #eee5d7;
+  transform-style: preserve-3d;
+}
+
+.pb-model-room span {
+  font-size: 12px;
+  font-weight: 600;
+  color: #384957;
+}
+
+
+/* HORISONTALE OG VERTIKALE VEGGER */
+
+.pb-wall-x {
+  position: absolute;
+  top: 0;
+  left: 0;
+
+  width: 100%;
+  height: 55px;
+
+  transform-origin: top center;
+  transform: rotateX(90deg);
+
+  background-color: #f9faf9;
+  border: 1px solid #a8b3ba;
+  opacity: 0.85;
+}
+
+.pb-wall-y {
+  position: absolute;
+  top: 0;
+  left: 0;
+
+  width: 55px;
+  height: 100%;
+
+  transform-origin: left center;
+  transform: rotateY(-90deg);
+
+  background-color: #e5ebed;
+  border: 1px solid #a8b3ba;
+  opacity: 0.85;
+}
+
+
+/* BALKONG I 3D-MODELLEN */
+
+.pb-model-balcony {
+  position: absolute;
+  top: 100%;
+  left: 50%;
+
+  transform: translateX(-50%);
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  height: 44px;
+
+  background-color: #cad9df;
+  border: 2px solid #7f909b;
+  font-size: 12px;
+  color: var(--text);
+}
+
+
+/* AUTOMATISK ROTASJON */
+
+.pb-model-rotation.pb-spin {
+  animation: pb-rotate 12s linear infinite;
+}
+
+@keyframes pb-rotate {
+  from {
+    transform:
+      rotateZ(var(--angle, 30deg))
+      scale(var(--zoom, 1));
+  }
+
+  to {
+    transform:
+      rotateZ(
+        calc(var(--angle, 30deg) + 360deg)
+      )
+      scale(var(--zoom, 1));
+  }
+}
+
+
+/* INFORMASJON UNDER MODELLEN */
+
+.pb-model-information {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: 25px;
+  padding: 18px;
+  margin-top: 16px;
+
+  background-color: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+
+  font-size: 14px;
+}
+
+.pb-model-information span {
+  color: var(--muted);
+}
+
+
+/* 
+   SOL OG UTSIKT
+*/
+
+.pb-sun-section {
+  width: 100%;
+}
+
+.pb-scene {
+  display: block;
+  width: 100%;
+  height: auto;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+}
+
+.pb-time {
+  margin-left: auto;
+}
+
+.pb-time input {
+  width: 160px;
+}
+
+
+/* SOLINFORMASJON */
+
+.pb-sun-info {
+  display: grid;
+  grid-template-columns: 1fr 1.5fr;
+  gap: 25px;
+  margin: 25px 0;
+}
+
+.pb-sun-info > div {
+  padding: 20px;
+  background-color: #f7f9fa;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+}
+
+.pb-sun-info h3 {
+  margin-top: 0;
+  margin-bottom: 18px;
+  font-size: 17px;
+}
+
+.pb-sun-info p {
+  font-size: 14px;
+  color: var(--muted);
+}
+
+.pb-sun-info strong {
+  color: var(--text);
+}
+
+
+/* TIDSLINJE FOR SOLFORHOLD */
+
+.pb-timeline {
+  position: relative;
+  height: 16px;
+  margin-top: 24px;
+  background-color: #e1e5e9;
+  border-radius: 4px;
+}
+
+.pb-timeline i {
+  position: absolute;
+  top: 0;
+  height: 100%;
+  border-radius: 3px;
+}
+
+.pb-timeline b {
+  position: absolute;
+  top: -4px;
+  width: 3px;
+  height: 25px;
+  background-color: #253746;
+}
+
+.pb-hours {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 10px;
+  font-size: 11px;
+  color: var(--muted);
+}
+
+
+/* 
+   SOLFORHOLD GJENNOM ÅRET
+*/
+
+.pb-season-grid {
+  display: grid;
+  grid-template-columns:
+    repeat(4, minmax(0, 1fr));
+  gap: 15px;
+  margin: 20px 0;
+}
+
+.pb-season-grid button {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+
+  padding: 22px 12px;
+  background-color: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+
+  color: var(--text);
+  font-size: 15px;
+}
+
+.pb-season-grid button:hover {
+  background-color: #e1eaf1;
+}
+
+.pb-season-grid button.pb-active {
+  background-color: var(--blue);
+  border-color: #91b4d2;
+}
+
+.pb-season-grid strong {
+  font-size: 24px;
+}
+
+.pb-season-grid small {
+  color: var(--muted);
+  font-size: 11px;
+}
+
+
+/* 
+   SAMMENLIGNINGSFELT
+*/
+
+.pb-comparebar {
+  position: sticky;
+  bottom: 12px;
+  z-index: 30;
+
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 15px;
+
+  padding: 18px 22px;
+  margin-top: 25px;
+
+  background-color: #ffffff;
+  border: 1px solid #cfdbe5;
+  border-radius: 10px;
+
+  box-shadow: 0 4px 24px #25374625;
+}
+
+.pb-comparebar .pb-controls {
+  margin: 9px 0 0;
+}
+
+.pb-comparebar p {
+  font-size: 14px;
+  color: var(--muted);
+}
+
+.pb-clear {
+  border: none;
+  background-color: transparent;
+  color: var(--muted);
+  padding: 10px;
+}
+
+.pb-clear:hover {
+  text-decoration: underline;
+}
+
+
+/* 
+   SAMMENLIGNINGSVINDU
+ */
+
+.pb-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  padding: 25px;
+  background-color: #17253299;
+}
+
+.pb-dialog {
+  width: 100%;
+  max-width: 1000px;
+  max-height: 90vh;
+  overflow-y: auto;
+
+  padding: 28px;
+  background-color: #ffffff;
+  border-radius: 12px;
+
+  box-shadow: 0 12px 45px #00000030;
+}
+
+
+/* OVERSKRIFT OG LUKKEKNAPP */
+
+.pb-dialog-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 15px;
+  margin-bottom: 20px;
+}
+
+.pb-dialog-head h2 {
+  margin: 0;
+}
+
+.pb-dialog-head button {
+  padding: 11px 16px;
+  border: 1px solid #d8dfe3;
+  border-radius: 6px;
+  background-color: #f1f4f6;
+  color: var(--text);
+}
+
+.pb-dialog-head button:hover {
+  background-color: #dce6ed;
+}
+
+
+/* SAMMENLIGN PLANTEGNINGER */
+
+.pb-compare-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 25px;
+  text-align: center;
+  margin-bottom: 25px;
+}
+
+.pb-compare-grid .pb-plan {
+  max-height: 250px;
+}
+
+
+/* SAMMENLIGNINGSTABELL */
+
+.pb-dialog table {
+  width: 100%;
+  table-layout: fixed;
+  border-collapse: collapse;
+  margin-bottom: 25px;
+  font-size: 14px;
+}
+
+.pb-dialog th,
+.pb-dialog td {
+  padding: 15px 12px;
+  border-bottom: 1px solid var(--border);
+  text-align: left;
+  overflow-wrap: anywhere;
+}
+
+.pb-dialog thead {
+  background-color: #eaf1f7;
+}
+
+.pb-dialog tbody th {
+  color: var(--muted);
+  font-weight: 500;
+}
+
+.pb-dialog tbody tr:nth-child(even) {
+  background-color: #f8fafb;
+}
+
+.pb-dialog td .pb-green {
+  width: 100%;
+  padding: 12px 8px;
+  font-size: 12px;
+}
+
+
+/* 
+   FOOTER
+ */
+
+.pb footer {
+  margin-top: 35px;
+  padding-top: 30px;
+  border-top: 1px solid #e2e7ea;
+}
+
+
+/* 
+   RESPONSIVT DESIGN - NETTBRETT
+ */
+
+@media (max-width: 900px) {
+
+  .pb {
+    padding: 0 24px 30px;
+  }
+
+  .pb-grid {
+    grid-template-columns:
+      repeat(2, minmax(0, 1fr));
+  }
+
+  .pb-filters {
+    grid-template-columns:
+      repeat(2, minmax(0, 1fr));
+  }
+
+  .pb-reset {
+    grid-column: 1 / -1;
+  }
+
+  .pb-overview {
+    grid-template-columns: 1fr;
+  }
+
+  .pb-time {
+    margin-left: 0;
+  }
+
+  .pb-model-information {
+    gap: 15px;
+  }
+
+}
+
+
+/* 
+   RESPONSIVT DESIGN - MOBIL
+ */
+
+@media (max-width: 600px) {
+
+  .pb {
+    padding: 0 15px 25px;
+  }
+
+  .pb-nav {
+    gap: 10px;
+  }
+
+  .pb-nav > span {
+    font-size: 16px;
+  }
+
+  .pb-nav button {
+    padding: 10px;
+    font-size: 12px;
+  }
+
+  .pb h1,
+  .pb-heading h1 {
+    font-size: 26px;
+  }
+
+  .pb h2 {
+    font-size: 21px;
+  }
+
+  .pb-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .pb-filters {
+    padding: 15px;
+    gap: 12px;
+  }
+
+  .pb-building-section {
+    padding: 15px 8px;
+  }
+
+  .pb-building {
+    padding: 0 5px;
+  }
+
+  .pb-building-row {
+    grid-template-columns:
+      32px repeat(3, minmax(0, 1fr));
+    gap: 3px;
+  }
+
+  .pb-floor-label {
+    font-size: 10px;
+  }
+
+  .pb-roof,
+  .pb-grass {
+    margin-left: 35px;
+  }
+
+  .pb-unit {
+    min-height: 75px;
+    padding: 6px 3px;
+  }
+
+  .pb-unit strong {
+    font-size: 11px;
+    margin-bottom: 6px;
+  }
+
+  .pb-windows {
+    gap: 4px;
+    padding: 0 3px;
+  }
+
+  .pb-windows i {
+    height: 22px;
+    border-width: 2px;
+  }
+
+  .pb-windows i.pb-door {
+    height: 30px;
+  }
+
+  .pb-balcony {
+    margin-left: 3px;
+    margin-right: 3px;
+    height: 11px;
+  }
+
+  .pb-tooltip {
+    max-width: 210px;
+    padding: 10px;
+    font-size: 11px;
+  }
+
+  .pb-unit:nth-child(2) .pb-tooltip {
+    left: 0;
+    transform: none;
+  }
+
+  .pb-unit:last-child .pb-tooltip {
+    left: auto;
+    right: 0;
+    transform: none;
+  }
+
+  .pb-building-legend {
+    gap: 10px;
+    font-size: 11px;
+  }
+
+  .pb-tabs {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+  }
+
+  .pb-tabs button {
+    padding: 12px 14px;
+    white-space: nowrap;
+    font-size: 13px;
+  }
+
+  .pb-price {
+    grid-template-columns: 1fr;
+  }
+
+  .pb-detail-header .pb-green {
+    width: 100%;
+  }
+
+  .pb-model-stage {
+    min-height: 320px;
+  }
+
+  .pb-model-tilt {
+    width: 225px;
+    height: 170px;
+  }
+
+  .pb-model-room span {
+    font-size: 9px;
+  }
+
+  .pb-wall-x {
+    height: 35px;
+  }
+
+  .pb-wall-y {
+    width: 35px;
+  }
+
+  .pb-model-balcony {
+    height: 30px;
+    font-size: 9px;
+  }
+
+  .pb-model-information {
+    font-size: 12px;
+    gap: 12px;
+    padding: 12px;
+  }
+
+  .pb-sun-info {
+    grid-template-columns: 1fr;
+  }
+
+  .pb-season-grid {
+    grid-template-columns:
+      repeat(2, minmax(0, 1fr));
+  }
+
+  .pb-controls button {
+    font-size: 12px;
+    padding: 10px 12px;
+  }
+
+  .pb-controls label {
+    font-size: 12px;
+  }
+
+  .pb-comparebar {
+    padding: 14px;
+    gap: 10px;
+  }
+
+  .pb-comparebar > button {
+    flex: 1;
+  }
+
+  .pb-overlay {
+    padding: 8px;
+  }
+
+  .pb-dialog {
+    padding: 14px;
+  }
+
+  .pb-dialog table {
+    font-size: 11px;
+  }
+
+  .pb-dialog th,
+  .pb-dialog td {
+    padding: 10px 6px;
+  }
+
+  .pb-dialog td .pb-green {
+    font-size: 10px;
+  }
+
+  .pb-compare-grid {
+    gap: 12px;
+  }
+
+}
+
+
+/* 
+   TILGJENGELIGHET - REDUSERT BEVEGELSE
+*/
+
+@media (prefers-reduced-motion: reduce) {
+
+  .pb *,
+  .pb *::before,
+  .pb *::after {
+    transition: none !important;
+    animation: none !important;
+  }
+
+}.pb-nav .pb-wish-count {
+  display: inline-block;
+  background-color: #d9ebd3;
+  color: #253746;
+  padding: 12px 20px;
+  border-radius: 8px;
+  font-size: 16px;
+  font-weight: 600;
+}

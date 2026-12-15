@@ -1,0 +1,40 @@
+# Avhengigheter (installeres med `npm install` i hver mappe)
+node_modules/
+
+# Byggeresultat (genereres med `npm run build` i forside, prosjektA og prosjektB)
+dist/
+dist-ssr/
+
+# Hemmeligheter og lokal konfigurasjon. Kun .env.example skal inn i git.
+.env
+.env.*
+!.env.example
+*.local
+
+# Gammel brukerdata med personopplysninger og passord i klartekst
+back-end/brukerdata(gammel).json
+
+# Logger
+logs/
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+
+# Cache og verktøyfiler
+.vite/
+*.tsbuildinfo
+coverage/
+
+# Editor og operativsystem
+.vscode/*
+!.vscode/extensions.json
+.idea/
+*.suo
+*.sw?
+.DS_Store
+Thumbs.db
+
+# Lokale Claude Code-innstillinger
+.claude/settings.local.json
