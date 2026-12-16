@@ -207,6 +207,12 @@ h1 {
 .search button:hover {
   background: #0284c7;
 }
+.search-message {
+  min-height: 1.4em;
+  margin: 10px 0 0;
+  font-weight: 600;
+  text-shadow: 0 1px 6px rgba(0, 0, 0, 0.5);
+}
 
 /* ---------- Prosjektvalg ---------- */
 .projects {

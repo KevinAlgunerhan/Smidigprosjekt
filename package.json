@@ -3,7 +3,8 @@
   "version": "1.0.0",
   "private": true,
   "scripts": {
-    "start": "node back-end/server.js"
+    "start": "node back-end/server.js",
+    "make-admin": "node back-end/makeAdmin.js"
   },
   "engines": {
     "node": ">=22.13"

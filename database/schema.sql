@@ -187,3 +187,11 @@ CREATE TABLE IF NOT EXISTS app_secrets (
     name TEXT NOT NULL PRIMARY KEY,
     value TEXT NOT NULL
 );
+
+-- Hvilke bekreftede ønskelister en admin har sett (varsler). Lagrer tidspunktet
+-- som ble sett; bekrefter kunden på nytt etter «Start på nytt», blir varselet nytt igjen.
+CREATE TABLE IF NOT EXISTS admin_seen (
+    userId TEXT NOT NULL PRIMARY KEY,
+    confirmedAt TEXT NOT NULL,
+    FOREIGN KEY (userId) REFERENCES users(id) ON DELETE CASCADE
+);

@@ -36,7 +36,6 @@ export default function Header() {
       </div>
 
       <nav>
-        <a href="#eiendom">Eiendom</a>
         <a href="#prosjekter">Nye prosjekter</a>
         {user === null && (
           <>
@@ -47,6 +46,12 @@ export default function Header() {
               Registrer deg
             </a>
           </>
+        )}
+        {user?.role === "admin" && <a href="/admin">Dashbord</a>}
+        {user && user.role !== "admin" && (
+          <a href="/min-side" className="login">
+            Min side
+          </a>
         )}
         {user && (
           <button type="button" className="login logout" onClick={handleLogout}>

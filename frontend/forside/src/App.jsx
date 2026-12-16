@@ -47,7 +47,7 @@ export default function App() {
 
         {projectsError && <p className="lead">{projectsError}</p>}
 
-        <SearchBar projects={projects} />
+        <SearchBar projects={projects} onSelect={setSelectedId} />
 
         <Projects
           projects={projects}

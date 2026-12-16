@@ -1,0 +1,154 @@
+:root {
+  --text: #253746;
+  --muted: #657681;
+  --border: #d8dfe3;
+  --green: #d9ebd3;
+  --green-hover: #c7dfbe;
+  --blue: #d5e5fa;
+  --panel: #f5f7f8;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  font-family: Arial, Helvetica, sans-serif;
+  color: var(--text);
+  background: #ffffff;
+}
+
+button { font: inherit; cursor: pointer; }
+a { color: inherit; }
+
+/* ---------- Toppstolpe ---------- */
+.bar {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px 28px;
+  padding: 0 36px;
+  min-height: 64px;
+  border-bottom: 1px solid var(--border);
+  position: sticky;
+  top: 0;
+  background: #ffffff;
+  z-index: 10;
+}
+.brand { font-size: 20px; font-weight: 700; letter-spacing: 0.3px; }
+.nav { display: flex; gap: 6px; }
+.nav a {
+  padding: 10px 14px;
+  border-radius: 6px;
+  text-decoration: none;
+  font-weight: 600;
+}
+.nav a:hover { background: var(--panel); }
+.nav a.active { background: var(--blue); }
+.badge {
+  display: inline-block;
+  margin-left: 8px;
+  min-width: 22px;
+  padding: 1px 7px;
+  border-radius: 99px;
+  background: #c2410c;
+  color: #fff;
+  font-size: 12px;
+  text-align: center;
+}
+.bar-right { margin-left: auto; display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.welcome { font-weight: 600; }
+.link-btn {
+  padding: 9px 14px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: #fff;
+  color: var(--text);
+  font-weight: 600;
+  text-decoration: none;
+}
+.link-btn:hover { background: var(--panel); }
+
+/* ---------- Innhold ---------- */
+main { max-width: 1100px; margin: 0 auto; padding: 32px 36px 64px; }
+h1 { margin: 0 0 8px; font-size: 30px; }
+h2 { margin: 36px 0 12px; font-size: 20px; }
+h3 { margin: 0; font-size: 17px; }
+.muted { color: var(--muted); }
+.small { font-size: 13px; }
+.error { color: #b42318; font-weight: 600; }
+
+.btn {
+  border: 0;
+  border-radius: 6px;
+  padding: 11px 18px;
+  background: var(--green);
+  color: var(--text);
+  font-weight: 600;
+}
+.btn:hover:not(:disabled) { background: var(--green-hover); }
+.btn:disabled { opacity: 0.5; cursor: not-allowed; }
+
+.stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 14px; margin-top: 20px; }
+.stat {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 18px 20px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--panel);
+  text-decoration: none;
+}
+a.stat:hover { background: var(--blue); }
+.stat strong { font-size: 32px; }
+.stat span { color: var(--muted); }
+
+.search {
+  width: 100%;
+  max-width: 360px;
+  margin-bottom: 14px;
+  padding: 11px 14px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  font: inherit;
+}
+
+.table-wrap { overflow-x: auto; border: 1px solid var(--border); border-radius: 10px; }
+table { width: 100%; border-collapse: collapse; min-width: 640px; }
+th, td { padding: 12px 14px; text-align: left; border-bottom: 1px solid var(--border); }
+th { background: var(--panel); font-size: 13px; color: var(--muted); }
+tbody tr:last-child td { border-bottom: 0; }
+td.num { text-align: center; }
+tr[hidden] { display: none; }
+
+.pill {
+  display: inline-block;
+  padding: 3px 10px;
+  border-radius: 99px;
+  background: var(--panel);
+  border: 1px solid var(--border);
+  font-size: 13px;
+  font-weight: 600;
+}
+.pill.sent { background: var(--green); border-color: #bcd6b3; }
+.pill.new { background: #fde68a; border-color: #f2d36b; }
+
+/* ---------- Varsler ---------- */
+.notifications { display: grid; gap: 14px; margin-top: 20px; }
+.notification {
+  padding: 18px 20px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: #fff;
+}
+.notification.unread { border-color: #f2d36b; background: #fffbea; }
+.notification-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; flex-wrap: wrap; }
+.notification-head .muted { display: block; margin-top: 2px; }
+.notification-meta { display: flex; align-items: center; gap: 10px; }
+.wishes { margin: 6px 0 16px; padding-left: 22px; display: grid; gap: 4px; }
+
+@media (max-width: 640px) {
+  .bar { padding: 10px 16px; }
+  main { padding: 24px 16px 48px; }
+  .brand { font-size: 17px; }
+}

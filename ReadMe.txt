@@ -58,6 +58,27 @@ Database
   skal endre.
 - Bruk en annen fil med `DB_FILE=...` i `.env`.
 
+Min side
+--------
+Innloggede kunder har en «Min side»-knapp på forsiden og alle prosjektsidene.
+`/min-side` viser profilen og boligønskene de har lagt inn (og om de er sendt).
+Admin sendes til dashbordet i stedet.
+
+Admin
+-----
+- Admin kan ikke opprettes på nettsiden. Registrer brukeren som vanlig, og kjør
+  deretter på maskinen der databasen ligger:
+
+  `npm run make-admin -- epost@eksempel.no`
+
+  Brukeren må logge inn på nytt. Admin sendes da til `/admin` i stedet for
+  forsiden.
+- `/admin` (dashbord) viser registrerte kunder. `/admin/varsler` viser kunder som
+  har bekreftet og sendt boligønskene sine, med «Marker som lest».
+- Tilgangen sjekkes på serveren for hver forespørsel, og rollen leses fra
+  databasen (tabellen `roles`). Fjernes rollen, mister brukeren tilgangen med en
+  gang.
+
 Annet
 -----
 Appen lagrer passord som bcrypt-hasher og opprettelsestidspunkt for nye kontoer

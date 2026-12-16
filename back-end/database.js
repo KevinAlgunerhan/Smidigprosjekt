@@ -6,6 +6,14 @@ const { DatabaseSync } = require("node:sqlite");
 
 const schemaPath = path.join(__dirname, "..", "database", "schema.sql");
 
+// Databasefilen: DB_FILE i .env, ellers database/aluminium.db i prosjektmappen.
+function defaultDatabaseFile() {
+  return (
+    process.env.DB_FILE ||
+    path.join(__dirname, "..", "database", "aluminium.db")
+  );
+}
+
 // SQLITE_CONSTRAINT_UNIQUE: brukes for å skille «finnes allerede» fra andre feil.
 const SQLITE_CONSTRAINT_UNIQUE = 2067;
 
@@ -41,4 +49,9 @@ function runInTransaction(database, work) {
 
 const isUniqueViolation = (error) => error?.errcode === SQLITE_CONSTRAINT_UNIQUE;
 
-module.exports = { openDatabase, runInTransaction, isUniqueViolation };
+module.exports = {
+  defaultDatabaseFile,
+  openDatabase,
+  runInTransaction,
+  isUniqueViolation,
+};

@@ -34,7 +34,12 @@ function createWishRepository(database) {
         projectName: row.projectName,
       }));
 
-    return { wishes, confirmed: isConfirmed(userId) };
+    // sentAt = når kunden bekreftet (sendte) listen, ellers null.
+    const sent = database
+      .prepare("SELECT confirmedAt FROM wish_lists WHERE userId = ?")
+      .get(userId);
+
+    return { wishes, confirmed: Boolean(sent), sentAt: sent?.confirmedAt ?? null };
   }
 
   // Validerer uttrykkelig: klientdata er ikke betrodd.

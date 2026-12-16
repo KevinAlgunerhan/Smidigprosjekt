@@ -7,7 +7,10 @@ const session = require("express-session");
 const path = require("path");
 const { createBuildingRepository } = require("./buildings");
 const { createChatHandler } = require("./chat");
+const { createAdminRepository } = require("./admin");
+const { createProfileRepository } = require("./profile");
 const {
+  defaultDatabaseFile,
   isUniqueViolation,
   openDatabase,
   runInTransaction,
@@ -27,8 +30,7 @@ const port = Number(process.env.PORT || 3000);
 const sessionLifetimeMs = 12 * 60 * 60 * 1000;
 const rememberedSessionLifetimeMs = 30 * 24 * 60 * 60 * 1000;
 
-const databaseFile =
-  process.env.DB_FILE || path.join(projectRoot, "database", "aluminium.db");
+const databaseFile = defaultDatabaseFile();
 
 let database;
 try {
@@ -220,6 +222,120 @@ app.post(
   requireLogin,
   handleWishRequest((userId) => wishRepository.resetWishes(userId)),
 );
+
+// ---------- Min side ----------
+const profileRepository = createProfileRepository(database);
+
+app.get("/api/profile", requireLogin, (request, response) => {
+  try {
+    const profile = profileRepository.getProfile(request.session.user.id);
+    if (!profile) {
+      response.status(401).json({ error: "Logg inn på nytt." });
+      return;
+    }
+    response.json({ profile });
+  } catch (error) {
+    console.error("Kunne ikke hente profilen:", error);
+    response.status(500).json({ error: "Kunne ikke hente profilen." });
+  }
+});
+
+// ---------- Admin ----------
+// Standard er nei: både sidene og API-et krever innlogging OG admin-rolle, som
+// leses fra databasen for hver forespørsel (ikke fra sesjonen).
+const adminRepository = createAdminRepository(database);
+
+function isAdminRequest(request) {
+  return Boolean(
+    request.session.user && adminRepository.isAdmin(request.session.user.id),
+  );
+}
+
+function requireAdminPage(request, response, next) {
+  if (!request.session.user) {
+    response.redirect("/login.html");
+    return;
+  }
+  if (!isAdminRequest(request)) {
+    response.redirect("/");
+    return;
+  }
+  next();
+}
+
+function requireAdmin(request, response, next) {
+  if (!request.session.user) {
+    response.status(401).json({ error: "Du er ikke logget inn." });
+    return;
+  }
+  if (!isAdminRequest(request)) {
+    response.status(403).json({ error: "Du har ikke tilgang." });
+    return;
+  }
+  next();
+}
+
+// Min side er for kunder. Gjester sendes til innlogging, admin til dashbordet.
+app.get("/min-side", (request, response) => {
+  if (!request.session.user) {
+    response.redirect("/login.html");
+    return;
+  }
+  if (isAdminRequest(request)) {
+    response.redirect("/admin");
+    return;
+  }
+  response.sendFile(path.join(projectRoot, "frontend", "min-side", "index.html"));
+});
+
+app.get("/admin", requireAdminPage, (request, response) => {
+  response.sendFile(path.join(projectRoot, "frontend", "admin", "index.html"));
+});
+
+app.get("/admin/varsler", requireAdminPage, (request, response) => {
+  response.sendFile(path.join(projectRoot, "frontend", "admin", "varsler.html"));
+});
+
+function handleAdminRequest(operation) {
+  return (request, response) => {
+    try {
+      response.json(operation(request));
+    } catch (error) {
+      console.error("Admin-forespørsel feilet:", error);
+      response.status(500).json({ error: "Kunne ikke hente data." });
+    }
+  };
+}
+
+app.get(
+  "/api/admin/summary",
+  requireAdmin,
+  handleAdminRequest(() => adminRepository.getSummary()),
+);
+app.get(
+  "/api/admin/customers",
+  requireAdmin,
+  handleAdminRequest(() => ({ customers: adminRepository.listCustomers() })),
+);
+app.get(
+  "/api/admin/notifications",
+  requireAdmin,
+  handleAdminRequest(() => ({
+    notifications: adminRepository.listNotifications(),
+  })),
+);
+app.post("/api/admin/notifications/:userId/seen", requireAdmin, (request, response) => {
+  try {
+    if (!adminRepository.markNotificationSeen(request.params.userId)) {
+      response.status(404).json({ error: "Fant ikke varselet." });
+      return;
+    }
+    response.json({ ok: true });
+  } catch (error) {
+    console.error("Kunne ikke markere varselet:", error);
+    response.status(500).json({ error: "Kunne ikke lagre." });
+  }
+});
 
 app.post("/api/register", async (request, response) => {
   const body = request.body || {};

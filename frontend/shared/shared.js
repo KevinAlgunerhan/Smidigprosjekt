@@ -358,6 +358,11 @@
     userArea.textContent = "";
     if (account.user) {
       userArea.appendChild(el("span", "ab-welcome", "Velkommen, " + account.user.name));
+      /* Kunder har «Min side»; admin har dashbordet. */
+      var isAdmin = account.user.role === "admin";
+      var homeLink = el("a", "ab-login", isAdmin ? "Dashbord" : "Min side");
+      homeLink.href = isAdmin ? "/admin" : "/min-side";
+      userArea.appendChild(homeLink);
       var logoutButton = el("button", "ab-logout", "Logg ut");
       logoutButton.type = "button";
       logoutButton.addEventListener("click", logout);
@@ -552,6 +557,10 @@
     subscribe: subscribe,
     openCart: function () {
       if (drawer) openCart();
+    },
+    /* Adressen til prosjektets side, eller null. */
+    pageFor: function (projectId) {
+      return PROJECT_PAGES[projectId] || null;
     },
   };
 

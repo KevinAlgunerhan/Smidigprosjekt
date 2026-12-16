@@ -55,7 +55,7 @@ loginForm.addEventListener('submit', async (event) => {
       localStorage.removeItem('rememberedEmail');
     }
 
-    window.location.href = '/';
+    window.location.href = result.user.role === 'admin' ? '/admin' : '/';
   } catch (error) {
     showError('Kunne ikke kontakte serveren. Start Node-serveren (npm start).');
   }
