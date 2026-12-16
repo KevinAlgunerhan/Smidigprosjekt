@@ -8,6 +8,7 @@ const { createBuildingRepository } = require("./buildings");
 const { createChatHandler } = require("./chat");
 const { createAdminRepository } = require("./admin");
 const { createProfileRepository } = require("./profile");
+const { ensureDefaultAdmin } = require("./seedAdmin");
 const { defaultDatabaseFile, openDatabase } = require("./database");
 const { createProjectRepository } = require("./projects");
 const { createRateLimiter } = require("./rateLimiter");
@@ -472,7 +473,18 @@ app.use((request, response) => {
   response.status(404).json({ error: "Fant ikke endepunktet." });
 });
 
-app.listen(port, () => {
-  console.log(`Serveren kjører på http://localhost:${port}`);
-  console.log(`Database: ${databaseFile}`);
-});
+async function start() {
+  // Mislykkes opprettelsen av standard admin, skal serveren likevel starte.
+  try {
+    await ensureDefaultAdmin(userRepository);
+  } catch (error) {
+    console.error("Kunne ikke opprette standard admin:", error.message);
+  }
+
+  app.listen(port, () => {
+    console.log(`Serveren kjører på http://localhost:${port}`);
+    console.log(`Database: ${databaseFile}`);
+  });
+}
+
+start();

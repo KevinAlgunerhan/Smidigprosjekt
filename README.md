@@ -28,13 +28,18 @@ Chatten trenger en Gemini API-nøkkel. Uten den virker alt annet, men chatten sv
 
 ---
 
-## 2. Lag en admin
+## 2. Admin-innlogging
 
-Admin kan **ikke** opprettes fra nettsiden (av sikkerhetsgrunner). Slik gjør du det:
+En admin opprettes **automatisk** første gang serveren starter (finnes den fra før, hoppes det over):
 
-Logg inn ved å bruke Admin sin info for: admin@test.no og passord: test123
+| E-post          | Passord   |
+| --------------- | --------- |
+| `admin@test.no` | `test123` |
 
-Man kan deretter registrere brukere og velge boliger som de ønsker. Admin vil kunne se status på disse ønskene i sin dashboard.
+Gå til **/login**. Admin sendes rett til dashbordet (`/admin`). Kunder kan registrere seg på **/register**, velge boliger de ønsker, og admin ser status på ønskene i dashbordet.
+
+- **Standardpassordet er bare for lokal utvikling.** Bytt det med `ADMIN_EMAIL` og `ADMIN_PASSWORD` i `.env` før du bruker prosjektet utenfor din egen PC. Med `NODE_ENV=production` opprettes ingen admin uten `ADMIN_PASSWORD`.
+- Flere admin? Registrer brukeren på **/register**, og kjør `npm run make-admin -- epost@eksempel.no`. Admin kan ikke opprettes fra nettsiden.
 
 ---
 
@@ -94,27 +99,13 @@ Design og farger ligger i `frontend/shared/shared.css`.
 
 ## 6. Kommandoer
 
-| Kommando                      | Gjør                                       |
-| ----------------------------- | ------------------------------------------ |
-| `npm run setup`               | Installerer og bygger alt (første gang)    |
-| `npm start`                   | Starter serveren på http://localhost:3000  |
-| `npm run make-admin -- epost` | Gjør en registrert bruker til admin        |
-| `npm run build:apps`          | Bygger forside og prosjekt A, B, C på nytt |
-
-**Endrer du kode:** i `back-end/` → start serveren på nytt. I forside eller prosjekt A, B, C → `npm run build:apps`, deretter Ctrl+F5. Prosjekt D, admin, Min side og shared → bare Ctrl+F5.
+| Kommando                      | Gjør                                                               |
+| ----------------------------- | ------------------------------------------------------------------ |
+| `npm run setup`               | Installerer og bygger alt (første gang)                            |
+| `npm start`                   | Starter serveren på http://localhost:3000                          |
+| `npm run make-admin -- epost` | Gjør en registrert bruker til admin (i tillegg til standard-admin) |
+| `npm run build:apps`          | Bygger forside og prosjekt A, B, C på nytt                         |
 
 ---
-
-## 7. Feilsøking
-
-| Problem                                 | Løsning                                                                                                          |
-| --------------------------------------- | ---------------------------------------------------------------------------------------------------------------- |
-| `Cannot find module …`                  | Kjør `npm run setup`                                                                                             |
-| Feil om `node:sqlite` eller gammel Node | Oppdater Node til 22.13 eller nyere                                                                              |
-| Blank side på `/` eller et prosjekt     | Bygget mangler: `npm run build:apps`                                                                             |
-| `EADDRINUSE` / port 3000 er opptatt     | Stopp den andre serveren, eller sett `PORT=3001` i `.env`                                                        |
-| «AI-assistenten er ikke satt opp»       | Legg inn `GEMINI_API_KEY` i `.env` og start på nytt                                                              |
-| Endringer vises ikke                    | Start serveren på nytt (backend) eller Ctrl+F5 (frontend)                                                        |
-| Vil starte helt på nytt                 | Stopp serveren og slett `database/aluminium.db` (og `.db-wal`/`.db-shm`). **Alle brukere og ønsker forsvinner.** |
 
 > Dette er satt opp for lokal utvikling, ikke for en offentlig server. Hver PC har sin egen database.

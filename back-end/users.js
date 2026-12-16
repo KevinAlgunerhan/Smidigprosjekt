@@ -48,8 +48,7 @@ function parseNewUser(body) {
 }
 
 function createUserRepository(database) {
-  // Oppretter en vanlig kunde (rolle «user»). Admin lages bare med `npm run make-admin`.
-  async function createCustomer(input) {
+  async function createUser(input, roleName) {
     const { name, email, password } = parseNewUser(input);
     const passwordHash = await bcrypt.hash(password, BCRYPT_ROUNDS);
     const userId = crypto.randomUUID();
@@ -63,7 +62,7 @@ function createUserRepository(database) {
           .run(crypto.randomUUID(), userId, email, name, passwordHash);
         database
           .prepare("INSERT INTO roles (id, userId, roleName) VALUES (?, ?, ?)")
-          .run(crypto.randomUUID(), userId, "user");
+          .run(crypto.randomUUID(), userId, roleName);
       });
     } catch (error) {
       if (isUniqueViolation(error)) throw new DuplicateEmailError();
@@ -71,6 +70,18 @@ function createUserRepository(database) {
     }
 
     return { id: userId, name, email };
+  }
+
+  // Vanlig kunde (rolle «user»). Brukes av registrering og av admin-siden.
+  const createCustomer = (input) => createUser(input, "user");
+
+  // Admin. Ikke tilgjengelig fra noe API: bare fra serveroppstart (seedAdmin.js).
+  const createAdmin = (input) => createUser(input, ADMIN_ROLE);
+
+  function emailExists(email) {
+    return Boolean(
+      database.prepare("SELECT 1 FROM users WHERE email = ?").get(email),
+    );
   }
 
   // Sletter en kunde. Ønsker, varsler og roller følger med (ON DELETE CASCADE),
@@ -92,7 +103,7 @@ function createUserRepository(database) {
     });
   }
 
-  return { createCustomer, deleteCustomer };
+  return { createCustomer, createAdmin, deleteCustomer, emailExists };
 }
 
 module.exports = {
