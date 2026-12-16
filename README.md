@@ -32,9 +32,9 @@ Chatten trenger en Gemini API-nøkkel. Uten den virker alt annet, men chatten sv
 
 Admin kan **ikke** opprettes fra nettsiden (av sikkerhetsgrunner). Slik gjør du det:
 
-1. Gå til **/register** og registrer en vanlig bruker.
-2. Kjør i terminalen: `npm run make-admin -- din@epost.no`
-3. Logg inn på **/login**. Admin sendes da rett til dashbordet (`/admin`).
+Logg inn ved å bruke Admin sin info for: admin@test.no og passord: test123
+
+Man kan deretter registrere brukere og velge boliger som de ønsker. Admin vil kunne se status på disse ønskene i sin dashboard.
 
 ---
 
