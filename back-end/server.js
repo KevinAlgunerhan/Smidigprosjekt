@@ -4,10 +4,14 @@ const bcrypt = require("bcryptjs");
 const crypto = require("crypto");
 const express = require("express");
 const session = require("express-session");
-const mysql = require("mysql2/promise");
 const path = require("path");
 const { createBuildingRepository } = require("./buildings");
 const { createChatHandler } = require("./chat");
+const {
+  isUniqueViolation,
+  openDatabase,
+  runInTransaction,
+} = require("./database");
 const { createProjectRepository } = require("./projects");
 const { createRateLimiter } = require("./rateLimiter");
 
@@ -17,16 +21,16 @@ const port = Number(process.env.PORT || 3000);
 const sessionLifetimeMs = 12 * 60 * 60 * 1000;
 const rememberedSessionLifetimeMs = 30 * 24 * 60 * 60 * 1000;
 
-const pool = mysql.createPool({
-  host: process.env.DB_HOST || "localhost",
-  port: Number(process.env.DB_PORT || 3306),
-  user: process.env.DB_USER || "root",
-  password: process.env.DB_PASSWORD || "",
-  database: process.env.DB_NAME || "website_db",
-  waitForConnections: true,
-  connectionLimit: 10,
-  charset: "utf8mb4",
-});
+const databaseFile =
+  process.env.DB_FILE || path.join(projectRoot, "database", "aluminium.db");
+
+let database;
+try {
+  database = openDatabase(databaseFile);
+} catch (error) {
+  console.error("Kunne ikke åpne databasen:", error.message);
+  process.exit(1);
+}
 
 app.disable("x-powered-by");
 app.use(express.json({ limit: "10kb" }));
@@ -112,24 +116,22 @@ const chatRateLimit = createRateLimiter({
   message: "Du har sendt for mange meldinger. Prøv igjen senere.",
 });
 
-const projectRepository = createProjectRepository(pool);
+const projectRepository = createProjectRepository(database);
 
-app.get("/api/projects", async (request, response) => {
+app.get("/api/projects", (request, response) => {
   try {
-    response.json({ projects: await projectRepository.listProjects() });
+    response.json({ projects: projectRepository.listProjects() });
   } catch (error) {
     console.error("Kunne ikke hente prosjekter:", error);
     response.status(500).json({ error: "Kunne ikke hente prosjektene." });
   }
 });
 
-const buildingRepository = createBuildingRepository(pool);
+const buildingRepository = createBuildingRepository(database);
 
-app.get("/api/buildings/:projectId", async (request, response) => {
+app.get("/api/buildings/:projectId", (request, response) => {
   try {
-    const building = await buildingRepository.getBuilding(
-      request.params.projectId,
-    );
+    const building = buildingRepository.getBuilding(request.params.projectId);
     if (!building) {
       response.status(404).json({ error: "Fant ikke prosjektet." });
       return;
@@ -167,37 +169,24 @@ app.post("/api/register", async (request, response) => {
     return;
   }
 
-  let connection;
   try {
     const passwordHash = await bcrypt.hash(password, 12);
-    connection = await pool.getConnection();
-    await connection.beginTransaction();
-
     const userId = crypto.randomUUID();
-    await connection.execute(
-      "INSERT INTO users (authUid, id, email, name, password_hash, created_at) VALUES (?, ?, ?, ?, ?, CURRENT_TIMESTAMP)",
-      [crypto.randomUUID(), userId, email, name, passwordHash],
-    );
-    await connection.execute(
-      "INSERT INTO roles (id, userId, roleName) VALUES (?, ?, ?)",
-      [crypto.randomUUID(), userId, "user"],
-    );
 
-    await connection.commit();
+    runInTransaction(database, () => {
+      database
+        .prepare(
+          "INSERT INTO users (authUid, id, email, name, password_hash, created_at) VALUES (?, ?, ?, ?, ?, CURRENT_TIMESTAMP)",
+        )
+        .run(crypto.randomUUID(), userId, email, name, passwordHash);
+      database
+        .prepare("INSERT INTO roles (id, userId, roleName) VALUES (?, ?, ?)")
+        .run(crypto.randomUUID(), userId, "user");
+    });
+
     response.status(201).json({ message: "Brukeren ble registrert." });
   } catch (error) {
-    if (connection) {
-      try {
-        await connection.rollback();
-      } catch (rollbackError) {
-        console.error(
-          "Kunne ikke rulle tilbake registreringstransaksjonen:",
-          rollbackError,
-        );
-      }
-    }
-
-    if (error.code === "ER_DUP_ENTRY") {
+    if (isUniqueViolation(error)) {
       response
         .status(409)
         .json({ error: "En bruker med denne e-postadressen finnes allerede." });
@@ -205,11 +194,7 @@ app.post("/api/register", async (request, response) => {
     }
 
     console.error("Registrering feilet:", error);
-    response.status(500).json({ error: "Kunne ikke lagre brukeren i MySQL." });
-  } finally {
-    if (connection) {
-      connection.release();
-    }
+    response.status(500).json({ error: "Kunne ikke lagre brukeren." });
   }
 });
 
@@ -220,16 +205,16 @@ app.post("/api/login", async (request, response) => {
   const password = typeof body.password === "string" ? body.password : "";
 
   try {
-    const [users] = await pool.execute(
-      `SELECT id, email, name, password_hash,
-        COALESCE(
-          (SELECT roleName FROM roles WHERE roles.userId = users.id ORDER BY roleName LIMIT 1),
-          'user'
-        ) AS role
-       FROM users WHERE email = ? LIMIT 1`,
-      [email],
-    );
-    const user = users[0];
+    const user = database
+      .prepare(
+        `SELECT id, email, name, password_hash,
+          COALESCE(
+            (SELECT roleName FROM roles WHERE roles.userId = users.id ORDER BY roleName LIMIT 1),
+            'user'
+          ) AS role
+         FROM users WHERE email = ? LIMIT 1`,
+      )
+      .get(email);
 
     if (
       !user ||
@@ -257,9 +242,7 @@ app.post("/api/login", async (request, response) => {
     response.json({ user: publicUser(user) });
   } catch (error) {
     console.error("Innlogging feilet:", error);
-    response
-      .status(500)
-      .json({ error: "Kunne ikke koble til MySQL-databasen." });
+    response.status(500).json({ error: "Kunne ikke lese fra databasen." });
   }
 });
 
@@ -294,20 +277,7 @@ app.use((request, response) => {
   response.status(404).json({ error: "Fant ikke endepunktet." });
 });
 
-async function startServer() {
-  try {
-    await pool.query("SELECT 1");
-    app.listen(port, () => {
-      console.log(`Serveren kjører på http://localhost:${port}`);
-    });
-  } catch (error) {
-    console.error(
-      "Kunne ikke starte. Kontroller at MySQL kjører og .env er riktig:",
-      error.message,
-    );
-    process.exitCode = 1;
-    await pool.end();
-  }
-}
-
-startServer();
+app.listen(port, () => {
+  console.log(`Serveren kjører på http://localhost:${port}`);
+  console.log(`Database: ${databaseFile}`);
+});

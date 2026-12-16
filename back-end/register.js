@@ -62,12 +62,12 @@ registerForm.addEventListener('submit', async (event) => {
       return;
     }
 
-    showMessage(successMessage, 'Brukeren er lagret i MySQL. Du kan nå logge inn.');
+    showMessage(successMessage, 'Brukeren er opprettet. Du kan nå logge inn.');
     registerForm.reset();
     window.setTimeout(() => {
       window.location.href = 'login.html';
     }, 1200);
   } catch (error) {
-    showMessage(errorMessage, 'Kunne ikke kontakte serveren. Start Node-serveren og kontroller MySQL.');
+    showMessage(errorMessage, 'Kunne ikke kontakte serveren. Start Node-serveren (npm start).');
   }
 });

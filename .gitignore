@@ -11,6 +11,13 @@ dist-ssr/
 !.env.example
 *.local
 
+# Lokal SQLite-database (brukere, passord-hasher). Hver PC har sin egen.
+*.db
+*.db-wal
+*.db-shm
+*.sqlite
+*.sqlite3
+
 # Gammel brukerdata med personopplysninger og passord i klartekst
 back-end/brukerdata(gammel).json
 

@@ -3,61 +3,59 @@ Aluminium – lokal installasjon
 
 Krav
 ----
-- Node.js 18 eller nyere
-- MySQL Server eller XAMPP med MySQL/MariaDB
+- Node.js 22.13 eller nyere (databasen bruker Node sin innebygde SQLite,
+  `node:sqlite`). Sjekk versjonen med `node -v`.
+- Ingen database må installeres. Alt lagres i filen `database/aluminium.db`.
 
 Første oppsett på en PC
 -----------------------
-1. Installer og start MySQL.
-2. Åpne `database/Aluminium26.sql` i MySQL Workbench eller phpMyAdmin og kjør
-   hele filen. Den oppretter databasen `website_db` og tabellene som appen bruker.
-   Filen kan kjøres på nytt; den oppretter ikke tabeller som allerede finnes
-   og sletter ikke data.
-   Hvis `website_db` allerede finnes fra en tidligere versjon, kjør også
-   `database/add-user-created-at.sql` én gang for å legge til opprettelsestid.
-   Eksisterende brukere får ukjent opprettelsestid; nye registreringer lagres
-   med tidspunkt automatisk.
-3. Åpne PowerShell i prosjektmappen og kjør:
+1. Åpne PowerShell i prosjektmappen og kjør:
 
    `Copy-Item .env.example .env`
 
-4. Rediger `.env` med MySQL-brukeren og passordet som er satt opp på denne PC-en.
-   `.env.example` viser standardoppsett for lokal MySQL. Ikke del `.env` eller
-   legg den i versjonskontroll.
-5. Kjør følgende i prosjektmappen (serveren):
+   Legg inn `GEMINI_API_KEY` i `.env` hvis AI-assistenten skal virke. Ikke del
+   `.env` eller legg den i versjonskontroll.
+
+2. Installer serveren:
 
    `npm install`
 
-6. Bygg forsiden (React/Vite). Dette må gjøres én gang, og på nytt hver gang
-   koden i `frontend/forside` endres:
+3. Bygg de tre React-appene. Gjør dette én gang, og på nytt hver gang koden i
+   den aktuelle mappen endres:
 
-   `cd frontend/forside`
-   `npm install`
-   `npm run build`
+   `cd frontend/forside`     `npm install`  `npm run build`
+   `cd ../prosjektA`         `npm install`  `npm run build`
+   `cd ../prosjektB`         `npm install`  `npm run build`
    `cd ../..`
 
-   Uten dette steget er forsiden på `http://localhost:3000/` blank.
+   Uten bygget er den aktuelle siden blank. Prosjekt D er vanlig HTML/JS og
+   trenger ikke bygges.
 
-7. Start serveren fra prosjektmappen:
+4. Start serveren fra prosjektmappen:
 
    `npm start`
 
-8. Åpne `http://localhost:3000/` i nettleseren. Ikke åpne HTML-filen direkte
+5. Åpne `http://localhost:3000/` i nettleseren. Ikke åpne HTML-filene direkte
    eller bruk Live Server.
 
-På en annen lokal PC
---------------------
-Kopier prosjektmappen til den andre PC-en og følg «Første oppsett» der også.
-Hver PC får sin egen lokale database. SQL-filen inneholder bare databasestruktur,
-ikke registrerte brukere eller andre data. Registrer brukere på nytt på den nye
-PC-en, eller eksporter/importer en databasebackup dersom dataene skal flyttes.
+Database
+--------
+- `database/schema.sql` kjøres automatisk hver gang serveren starter. Den
+  oppretter tabellene og legger inn eksempeldata (prosjekter, leiligheter,
+  planløsninger) bare hvis de mangler. Du trenger ikke kjøre noe SQL selv.
+- Databasefilen `database/aluminium.db` ligger bare på din PC og er ikke i git.
+  Hver PC får sin egen database. Registrer brukere på nytt på en ny PC.
+- Eksempeldata som allerede ligger i databasen overskrives ikke når
+  `schema.sql` endres. For å starte på nytt med dataene i `schema.sql`: stopp
+  serveren og slett `database/aluminium.db` (og `.db-wal`/`.db-shm` hvis de
+  finnes). Da forsvinner også registrerte brukere.
+- Vil du se eller endre innholdet, åpne `aluminium.db` i «DB Browser for
+  SQLite» eller VS Code-utvidelsen «SQLite Viewer». Stopp serveren først hvis du
+  skal endre.
+- Bruk en annen fil med `DB_FILE=...` i `.env`.
 
+Annet
+-----
 Appen lagrer passord som bcrypt-hasher og opprettelsestidspunkt for nye kontoer
-i `users`-tabellen (`users.created_at`). Tidligere kontoer har ingen kjent dato
-fordi tidspunktet ikke ble lagret før. Dette oppsettet er for lokal utvikling,
-ikke for en offentlig produksjonsserver.
-
-
-
-
-
+(`users.created_at`). Dette oppsettet er for lokal utvikling, ikke for en
+offentlig produksjonsserver.

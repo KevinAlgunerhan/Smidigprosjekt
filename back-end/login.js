@@ -58,6 +58,6 @@ loginForm.addEventListener('submit', async (event) => {
     localStorage.setItem('currentUser', result.user.name);
     alert(`Velkommen, ${result.user.name}!`);
   } catch (error) {
-    showError('Kunne ikke kontakte serveren. Start Node-serveren og kontroller MySQL.');
+    showError('Kunne ikke kontakte serveren. Start Node-serveren (npm start).');
   }
 });

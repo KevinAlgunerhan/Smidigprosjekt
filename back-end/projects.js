@@ -1,11 +1,13 @@
 // Public housing-project data. Shared by the forside (GET /api/projects) and
 // the AI chat so both always show the same facts. Never select user tables here.
-function createProjectRepository(pool) {
-  async function listProjects() {
-    const [rows] = await pool.execute(
-      `SELECT id, name, place, homes, priceFrom, status, wallColor, roofColor
-       FROM projects ORDER BY sortOrder, id`,
-    );
+function createProjectRepository(database) {
+  function listProjects() {
+    const rows = database
+      .prepare(
+        `SELECT id, name, place, homes, priceFrom, status, wallColor, roofColor
+         FROM projects ORDER BY sortOrder, id`,
+      )
+      .all();
 
     return rows.map((row) => ({
       id: row.id,

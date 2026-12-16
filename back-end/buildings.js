@@ -1,33 +1,33 @@
 // Read-only data for the apartment picker (frontend/prosjektD). Public data
 // only: never select from user tables here.
-function createBuildingRepository(pool) {
+function createBuildingRepository(database) {
   // Returns null when the project does not exist.
-  async function getBuilding(projectId) {
-    const [projects] = await pool.execute(
-      "SELECT id, name FROM projects WHERE id = ? LIMIT 1",
-      [projectId],
-    );
-    const project = projects[0];
+  function getBuilding(projectId) {
+    const project = database
+      .prepare("SELECT id, name FROM projects WHERE id = ? LIMIT 1")
+      .get(projectId);
     if (!project) {
       return null;
     }
 
-    const [[apartments], [floorPlans], [amenities]] = await Promise.all([
-      pool.execute(
+    const apartments = database
+      .prepare(
         `SELECT id, floorNumber, slot, rooms, areaM2, price, marketValue,
                 facing, sunLabel, viewLabel
          FROM apartments WHERE projectId = ? ORDER BY floorNumber, slot`,
-        [projectId],
-      ),
-      pool.execute(
+      )
+      .all(projectId);
+    const floorPlans = database
+      .prepare(
         `SELECT rooms, label, x, y, width, height, isBalcony
          FROM floor_plan_rooms ORDER BY rooms, sortOrder`,
-      ),
-      pool.execute(
+      )
+      .all();
+    const amenities = database
+      .prepare(
         "SELECT label FROM project_amenities WHERE projectId = ? ORDER BY sortOrder",
-        [projectId],
-      ),
-    ]);
+      )
+      .all(projectId);
 
     return {
       project: { id: project.id, name: project.name },
