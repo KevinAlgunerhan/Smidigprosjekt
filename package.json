@@ -4,6 +4,9 @@
   "private": true,
   "scripts": {
     "start": "node back-end/server.js",
+    "setup": "npm install && npm run install:apps && npm run build:apps",
+    "install:apps": "npm install --prefix frontend/forside && npm install --prefix frontend/prosjektA && npm install --prefix frontend/prosjektB && npm install --prefix frontend/prosjektC",
+    "build:apps": "npm run build --prefix frontend/forside && npm run build --prefix frontend/prosjektA && npm run build --prefix frontend/prosjektB && npm run build --prefix frontend/prosjektC",
     "make-admin": "node back-end/makeAdmin.js"
   },
   "engines": {
