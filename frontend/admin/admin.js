@@ -18,8 +18,13 @@
     return node;
   }
 
-  function api(method, url) {
-    return fetch(url, { method: method, credentials: "same-origin" }).then(function (response) {
+  function api(method, url, body) {
+    var options = { method: method, credentials: "same-origin" };
+    if (body !== undefined) {
+      options.headers = { "Content-Type": "application/json" };
+      options.body = JSON.stringify(body);
+    }
+    return fetch(url, options).then(function (response) {
       if (response.status === 401 || response.status === 403) {
         window.location.href = "/";
         throw new Error("Ingen tilgang");
@@ -36,7 +41,10 @@
     if (!value) return "";
     var date = new Date(String(value).replace(" ", "T") + "Z");
     if (isNaN(date.getTime())) return "";
-    return date.toLocaleString("nb-NO", { dateStyle: "medium", timeStyle: "short" });
+    return date.toLocaleString("nb-NO", {
+      dateStyle: "medium",
+      timeStyle: "short",
+    });
   }
 
   function showError(message) {
@@ -54,17 +62,27 @@
     barRoot.textContent = "";
     var bar = el("header", "bar");
 
-    bar.appendChild(el("span", "brand", "EIER Boligvelger · Admin"));
+    /* Samme logo som forsiden: Bolig.Velgerne */
+    var logo = el("a", "logo");
+    logo.href = "/";
+    logo.appendChild(document.createTextNode("Bolig"));
+    logo.appendChild(el("span", "", "."));
+    logo.appendChild(document.createTextNode("Velgerne"));
+    logo.appendChild(el("small", "", "Admin"));
+    bar.appendChild(logo);
 
     var nav = el("nav", "nav");
     var dashboard = el("a", page === "dashbord" ? "active" : "", "Dashbord");
     dashboard.href = "/admin";
+    var users = el("a", page === "brukere" ? "active" : "", "Brukere");
+    users.href = "/admin/brukere";
     var notifications = el("a", page === "varsler" ? "active" : "", "Varsler");
     notifications.href = "/admin/varsler";
     if (summary.unread > 0) {
       notifications.appendChild(el("span", "badge", String(summary.unread)));
     }
     nav.appendChild(dashboard);
+    nav.appendChild(users);
     nav.appendChild(notifications);
     bar.appendChild(nav);
 
@@ -75,9 +93,11 @@
     var logout = el("button", "link-btn", "Logg ut");
     logout.type = "button";
     logout.addEventListener("click", function () {
-      fetch("/api/logout", { method: "POST", credentials: "same-origin" }).then(function () {
-        window.location.href = "/";
-      });
+      fetch("/api/logout", { method: "POST", credentials: "same-origin" }).then(
+        function () {
+          window.location.href = "/";
+        },
+      );
     });
     right.appendChild(toSite);
     right.appendChild(logout);
@@ -106,9 +126,17 @@
     var status = el("td");
     if (customer.sentAt) {
       status.appendChild(el("span", "pill sent", "Sendt"));
-      status.appendChild(el("span", "muted small", " " + formatDate(customer.sentAt)));
+      status.appendChild(
+        el("span", "muted small", " " + formatDate(customer.sentAt)),
+      );
     } else {
-      status.appendChild(el("span", "pill", customer.wishCount > 0 ? "Ikke sendt" : "Ingen ønsker"));
+      status.appendChild(
+        el(
+          "span",
+          "pill",
+          customer.wishCount > 0 ? "Ikke sendt" : "Ingen ønsker",
+        ),
+      );
     }
     row.appendChild(status);
     return row;
@@ -120,14 +148,24 @@
 
     var stats = el("div", "stats");
     stats.appendChild(statCard("Registrerte kunder", summary.customers));
-    stats.appendChild(statCard("Sendte boligønsker", summary.sentLists, "/admin/varsler"));
-    stats.appendChild(statCard("Uleste varsler", summary.unread, "/admin/varsler"));
+    stats.appendChild(
+      statCard(
+        "Status på sendte boligønsker",
+        summary.sentLists,
+        "/admin/varsler",
+      ),
+    );
+    stats.appendChild(
+      statCard("Uleste varsler", summary.unread, "/admin/varsler"),
+    );
     app.appendChild(stats);
 
     app.appendChild(el("h2", "", "Kunder"));
 
     if (customers.length === 0) {
-      app.appendChild(el("p", "muted", "Ingen kunder har registrert seg ennå."));
+      app.appendChild(
+        el("p", "muted", "Ingen kunder har registrert seg ennå."),
+      );
       return;
     }
 
@@ -140,9 +178,11 @@
     var wrap = el("div", "table-wrap");
     var table = el("table");
     var head = el("tr");
-    ["Navn", "E-post", "Registrert", "Ønsker", "Boligønsker sendt"].forEach(function (title) {
-      head.appendChild(el("th", "", title));
-    });
+    ["Navn", "E-post", "Registrert", "Ønsker", "Boligønsker sendt"].forEach(
+      function (title) {
+        head.appendChild(el("th", "", title));
+      },
+    );
     var thead = el("thead");
     thead.appendChild(head);
     table.appendChild(thead);
@@ -171,10 +211,172 @@
     });
   }
 
+  /* ---------- Brukere: legg til og slett kunder ---------- */
+
+  function field(labelText, input) {
+    var label = el("label", "field");
+    label.appendChild(el("span", "", labelText));
+    label.appendChild(input);
+    return label;
+  }
+
+  function input(type, name, autocomplete) {
+    var node = el("input");
+    node.type = type;
+    node.name = name;
+    node.required = true;
+    node.autocomplete = autocomplete;
+    return node;
+  }
+
+  function createUserForm(onCreated) {
+    var card = el("section", "card");
+    card.appendChild(el("h2", "", "Legg til bruker"));
+    card.appendChild(
+      el(
+        "p",
+        "muted small",
+        "Oppretter en vanlig kunde. Passordet må være 6–72 tegn.",
+      ),
+    );
+
+    var form = el("form", "form");
+    var nameInput = input("text", "name", "off");
+    nameInput.maxLength = 100;
+    var emailInput = input("email", "email", "off");
+    var passwordInput = input("password", "password", "new-password");
+    passwordInput.minLength = 6;
+
+    var submit = el("button", "btn", "Legg til bruker");
+    submit.type = "submit";
+    var message = el("p", "form-message");
+    message.setAttribute("role", "status");
+
+    form.appendChild(field("Navn", nameInput));
+    form.appendChild(field("E-post", emailInput));
+    form.appendChild(field("Passord", passwordInput));
+    form.appendChild(submit);
+    card.appendChild(form);
+    card.appendChild(message);
+
+    form.addEventListener("submit", function (event) {
+      event.preventDefault();
+      message.className = "form-message";
+      message.textContent = "";
+      submit.disabled = true;
+      api("POST", "/api/admin/users", {
+        name: nameInput.value,
+        email: emailInput.value,
+        password: passwordInput.value,
+      })
+        .then(function (result) {
+          form.reset();
+          onCreated(result.user.name + " ble lagt til.");
+        })
+        .catch(function (error) {
+          message.className = "form-message error";
+          message.textContent = error.message;
+          submit.disabled = false;
+        });
+    });
+    return card;
+  }
+
+  function userRow(customer, onDeleted, setMessage) {
+    var row = el("tr");
+    row.appendChild(el("td", "", customer.name));
+    row.appendChild(el("td", "", customer.email));
+    row.appendChild(el("td", "", formatDate(customer.createdAt) || "Ukjent"));
+    row.appendChild(el("td", "num", String(customer.wishCount)));
+
+    var actions = el("td");
+    var remove = el("button", "btn danger", "Slett");
+    remove.type = "button";
+    remove.setAttribute("aria-label", "Slett " + customer.name);
+    remove.addEventListener("click", function () {
+      var ok = window.confirm(
+        "Slette " +
+          customer.name +
+          " (" +
+          customer.email +
+          ")?\n\n" +
+          "Boligønskene deres slettes også, og de logges ut. Dette kan ikke angres.",
+      );
+      if (!ok) return;
+      remove.disabled = true;
+      api("DELETE", "/api/admin/users/" + encodeURIComponent(customer.id))
+        .then(function () {
+          onDeleted(customer.name + " ble slettet.");
+        })
+        .catch(function (error) {
+          remove.disabled = false;
+          setMessage(error.message, true);
+        });
+    });
+    actions.appendChild(remove);
+    row.appendChild(actions);
+    return row;
+  }
+
+  function renderUsers(customers, notice) {
+    app.textContent = "";
+    app.appendChild(el("h1", "", "Brukere"));
+
+    var status = el("p", "form-message");
+    status.setAttribute("role", "status");
+    function setMessage(text, isError) {
+      status.className = "form-message" + (isError ? " error" : " ok");
+      status.textContent = text;
+    }
+
+    app.appendChild(
+      createUserForm(function (text) {
+        start(text);
+      }),
+    );
+    app.appendChild(status);
+    if (notice) setMessage(notice, false);
+
+    app.appendChild(el("h2", "", "Kunder (" + customers.length + ")"));
+    if (customers.length === 0) {
+      app.appendChild(el("p", "muted", "Ingen kunder ennå."));
+      return;
+    }
+
+    var wrap = el("div", "table-wrap");
+    var table = el("table");
+    var head = el("tr");
+    ["Navn", "E-post", "Registrert", "Ønsker", ""].forEach(function (title) {
+      head.appendChild(el("th", "", title));
+    });
+    var thead = el("thead");
+    thead.appendChild(head);
+    table.appendChild(thead);
+
+    var tbody = el("tbody");
+    customers.forEach(function (customer) {
+      tbody.appendChild(
+        userRow(
+          customer,
+          function (text) {
+            start(text);
+          },
+          setMessage,
+        ),
+      );
+    });
+    table.appendChild(tbody);
+    wrap.appendChild(table);
+    app.appendChild(wrap);
+  }
+
   /* ---------- Varsler ---------- */
 
   function notificationCard(notification, onSeen) {
-    var card = el("article", "notification" + (notification.unread ? " unread" : ""));
+    var card = el(
+      "article",
+      "notification" + (notification.unread ? " unread" : ""),
+    );
 
     var head = el("div", "notification-head");
     var who = el("div");
@@ -184,11 +386,15 @@
 
     var meta = el("div", "notification-meta");
     if (notification.unread) meta.appendChild(el("span", "pill new", "Ny"));
-    meta.appendChild(el("span", "muted small", "Sendt " + formatDate(notification.sentAt)));
+    meta.appendChild(
+      el("span", "muted small", "Sendt " + formatDate(notification.sentAt)),
+    );
     head.appendChild(meta);
     card.appendChild(head);
 
-    card.appendChild(el("p", "muted small", "Boligønsker i prioritert rekkefølge:"));
+    card.appendChild(
+      el("p", "muted small", "Boligønsker i prioritert rekkefølge:"),
+    );
     var list = el("ol", "wishes");
     notification.wishes.forEach(function (wish) {
       var item = el("li");
@@ -203,7 +409,12 @@
       button.type = "button";
       button.addEventListener("click", function () {
         button.disabled = true;
-        api("POST", "/api/admin/notifications/" + encodeURIComponent(notification.userId) + "/seen")
+        api(
+          "POST",
+          "/api/admin/notifications/" +
+            encodeURIComponent(notification.userId) +
+            "/seen",
+        )
           .then(onSeen)
           .catch(function () {
             button.disabled = false;
@@ -222,7 +433,9 @@
     );
 
     if (notifications.length === 0) {
-      app.appendChild(el("p", "muted", "Ingen har sendt inn boligønsker ennå."));
+      app.appendChild(
+        el("p", "muted", "Ingen har sendt inn boligønsker ennå."),
+      );
       return;
     }
 
@@ -235,15 +448,23 @@
 
   /* ---------- Oppstart ---------- */
 
-  function start() {
+  /* notice = melding som vises etter en handling (f.eks. «Ola ble slettet.») */
+  function start(notice) {
     api("GET", "/api/me")
       .then(function (me) {
         if (!me.user || me.user.role !== "admin") {
           window.location.href = "/";
           return null;
         }
-        var data = page === "varsler" ? "/api/admin/notifications" : "/api/admin/customers";
-        return Promise.all([me.user, api("GET", "/api/admin/summary"), api("GET", data)]);
+        var data =
+          page === "varsler"
+            ? "/api/admin/notifications"
+            : "/api/admin/customers";
+        return Promise.all([
+          me.user,
+          api("GET", "/api/admin/summary"),
+          api("GET", data),
+        ]);
       })
       .then(function (results) {
         if (!results) return;
@@ -251,6 +472,11 @@
         var summary = results[1];
         buildBar(user, summary);
         if (page === "varsler") renderNotifications(results[2].notifications);
+        else if (page === "brukere")
+          renderUsers(
+            results[2].customers,
+            typeof notice === "string" ? notice : "",
+          );
         else renderDashboard(summary, results[2].customers);
       })
       .catch(function (error) {

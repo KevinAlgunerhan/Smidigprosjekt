@@ -1,81 +1,101 @@
-/* Felles design for toppstolpe og handlekurv på alle prosjektsidene.
-   Fargene følger prosjekt A/B (se --pa-* i ProjectA.css). */
+/* Felles design: samme uttrykk som forsiden (frontend/forside/src/App.css).
+   Mørk marineblå bakgrunn, hvit Manrope-tekst, himmelblå aksent, pillknapper og
+   avrundede hvite kort. Lastes av alle sidene. */
+@import url("https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;800&display=swap");
+
 :root {
-  --ab-text: #253746;
-  --ab-muted: #657681;
-  --ab-border: #d8dfe3;
-  --ab-green: #d9ebd3;
-  --ab-green-hover: #c7dfbe;
-  --ab-blue: #d5e5fa;
-  --ab-panel: #f5f7f8;
+  --ab-navy: #0b1220;
+  --ab-text: #0f172a;
+  --ab-muted: #64748b;
+  --ab-border: #e2e8f0;
+  --ab-panel: #f1f5f9;
+  --ab-accent: #0ea5e9;
+  --ab-accent-hover: #0284c7;
+  --ab-accent-text: #0369a1;
+  --ab-accent-soft: #e0f2fe;
+  --ab-accent-soft-hover: #bae6fd;
+  --ab-logo-dot: #38bdf8;
+  --ab-success: #dcfce7;
+  --ab-warning: #fef9c3;
+  --ab-radius-card: 22px;
+  --ab-font: "Manrope", system-ui, sans-serif;
+}
+
+/* ---------- Bakgrunn og tekst (som forsiden) ---------- */
+html:root {
+  background-color: var(--ab-navy);
+}
+
+html body {
+  margin: 0;
+  min-height: 100vh;
+  font-family: var(--ab-font);
+  color: #fff;
+  background:
+    linear-gradient(
+      180deg,
+      rgba(8, 12, 24, 0.75) 0%,
+      rgba(8, 12, 24, 0.35) 40%,
+      rgba(8, 12, 24, 0.85) 100%
+    )
+    fixed,
+    var(--ab-navy);
 }
 
 .ab-no-scroll {
   overflow: hidden;
 }
 
-/* ---------- Toppstolpe ---------- */
+/* ---------- Toppmeny (som forsidens .topbar) ---------- */
 .ab-bar {
-  position: sticky;
-  top: 0;
+  position: relative;
   z-index: 50;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 16px;
-  min-height: 64px;
-  padding: 0 36px;
-  background: #ffffff;
-  border-bottom: 1px solid var(--ab-border);
-  font-family: Arial, Helvetica, sans-serif;
-  color: var(--ab-text);
-}
-
-.ab-brand {
-  font-size: 21px;
-  font-weight: 700;
-  letter-spacing: 0.4px;
-}
-
-.ab-back {
-  color: var(--ab-text);
-  font-weight: 600;
-  text-decoration: none;
-  padding: 10px 14px;
-  border-radius: 6px;
-  background: var(--ab-blue);
-  white-space: nowrap;
-}
-
-.ab-back:hover,
-.ab-back:focus-visible {
-  background: #c3d9f5;
-}
-
-.ab-right {
-  display: flex;
-  align-items: center;
+  flex-wrap: wrap;
   gap: 12px;
+  padding: 20px 5vw;
+  color: #fff;
+  font-family: var(--ab-font);
 }
 
+.ab-left,
+.ab-right,
 .ab-user {
   display: flex;
   align-items: center;
-  gap: 12px;
+  flex-wrap: wrap;
+  gap: 12px 18px;
+}
+
+.ab-logo {
+  font-size: 26px;
+  font-weight: 800;
+  letter-spacing: -0.5px;
+  color: #fff;
+  text-decoration: none;
+}
+
+.ab-logo span {
+  color: var(--ab-logo-dot);
 }
 
 .ab-welcome {
   font-weight: 600;
+  opacity: 0.9;
   white-space: nowrap;
 }
 
-.ab-logout,
-.ab-login {
-  padding: 10px 14px;
-  border: 1px solid var(--ab-border);
-  border-radius: 6px;
-  background: #ffffff;
-  color: var(--ab-text);
+/* Omriss-pille, som forsidens «Logg inn» */
+.ab-back,
+.ab-login,
+.ab-logout {
+  padding: 8px 18px;
+  border: 1px solid rgba(255, 255, 255, 0.5);
+  border-radius: 99px;
+  background: transparent;
+  color: #fff;
   font: inherit;
   font-weight: 600;
   text-decoration: none;
@@ -83,39 +103,42 @@
   white-space: nowrap;
 }
 
-.ab-logout:hover,
+.ab-back:hover,
 .ab-login:hover,
-.ab-logout:focus-visible,
-.ab-login:focus-visible {
-  background: var(--ab-panel);
+.ab-logout:hover,
+.ab-back:focus-visible,
+.ab-login:focus-visible,
+.ab-logout:focus-visible {
+  background: rgba(255, 255, 255, 0.15);
 }
 
+/* Fylt pille, som forsidens søkeknapp */
 .ab-cart {
-  border: none;
-  border-radius: 6px;
-  padding: 12px 20px;
-  background: var(--ab-green);
-  color: var(--ab-text);
+  border: 0;
+  border-radius: 99px;
+  padding: 10px 22px;
+  background: var(--ab-accent);
+  color: #fff;
   font: inherit;
-  font-weight: 600;
+  font-weight: 800;
   cursor: pointer;
   white-space: nowrap;
 }
 
 .ab-cart:hover,
 .ab-cart:focus-visible {
-  background: var(--ab-green-hover);
+  background: var(--ab-accent-hover);
 }
 
-/* ---------- Handlekurv-skuff ---------- */
+/* ---------- Boligønsker-skuff ---------- */
 .ab-overlay {
   position: fixed;
   inset: 0;
   z-index: 100;
   display: flex;
   justify-content: flex-end;
-  background: rgba(37, 55, 70, 0.45);
-  font-family: Arial, Helvetica, sans-serif;
+  background: rgba(8, 12, 24, 0.6);
+  font-family: var(--ab-font);
   color: var(--ab-text);
 }
 
@@ -128,8 +151,9 @@
   height: 100%;
   overflow-y: auto;
   background: #ffffff;
-  box-shadow: -8px 0 24px rgba(37, 55, 70, 0.18);
-  padding: 20px 24px 32px;
+  border-radius: var(--ab-radius-card) 0 0 var(--ab-radius-card);
+  box-shadow: -8px 0 40px rgba(0, 0, 0, 0.4);
+  padding: 22px 24px 32px;
 }
 
 .ab-drawer-head {
@@ -143,6 +167,7 @@
 .ab-drawer-head h2 {
   margin: 0;
   font-size: 22px;
+  font-weight: 800;
 }
 
 .ab-sub,
@@ -165,13 +190,13 @@
   gap: 6px;
   padding: 12px;
   border: 1px solid var(--ab-border);
-  border-radius: 8px;
+  border-radius: 14px;
   background: var(--ab-panel);
 }
 
 .ab-wish.first {
-  background: var(--ab-blue);
-  border-color: #b9d0f0;
+  background: var(--ab-accent-soft);
+  border-color: var(--ab-accent-soft-hover);
 }
 
 .ab-wish-info {
@@ -187,7 +212,7 @@
 }
 
 .ab-wish-info a {
-  color: var(--ab-text);
+  color: var(--ab-accent-text);
   font-size: 13px;
   font-weight: 600;
 }
@@ -196,14 +221,14 @@
   min-width: 36px;
   height: 36px;
   border: 1px solid var(--ab-border);
-  border-radius: 6px;
+  border-radius: 99px;
   background: #ffffff;
   color: var(--ab-text);
   cursor: pointer;
 }
 
 .ab-icon-btn:hover:not(:disabled) {
-  background: var(--ab-panel);
+  background: var(--ab-accent-soft);
 }
 
 .ab-icon-btn:disabled {
@@ -214,21 +239,21 @@
 .ab-primary,
 .ab-secondary {
   width: 100%;
-  border: none;
-  border-radius: 6px;
+  border: 0;
+  border-radius: 99px;
   padding: 14px 20px;
   font: inherit;
-  font-weight: 600;
-  color: var(--ab-text);
+  font-weight: 800;
   cursor: pointer;
 }
 
 .ab-primary {
-  background: var(--ab-green);
+  background: var(--ab-accent);
+  color: #fff;
 }
 
 .ab-primary:hover:not(:disabled) {
-  background: var(--ab-green-hover);
+  background: var(--ab-accent-hover);
 }
 
 .ab-primary:disabled {
@@ -239,59 +264,118 @@
 .ab-secondary {
   background: var(--ab-panel);
   border: 1px solid var(--ab-border);
+  color: var(--ab-text);
 }
 
 .ab-success {
   padding: 12px;
-  border-radius: 8px;
-  background: var(--ab-green);
+  border-radius: 14px;
+  background: var(--ab-success);
   font-weight: 600;
-}
-
-@media (max-width: 640px) {
-  .ab-bar {
-    padding: 0 16px;
-    gap: 8px;
-  }
-
-  .ab-brand,
-  .ab-welcome {
-    display: none;
-  }
-
-  .ab-right,
-  .ab-user {
-    gap: 8px;
-  }
-
-  .ab-logout,
-  .ab-login {
-    font-size: 13px;
-    padding: 10px 12px;
-  }
-
-  .ab-back,
-  .ab-cart {
-    font-size: 13px;
-    padding: 10px 12px;
-  }
-}
-
-/* ---------- «Legg til boligønske» når den er låst (ikke innlogget / bekreftet) ----------
-   Brukes av alle prosjektsidene. Knappen får aria-disabled i stedet for disabled,
-   slik at forklaringen (title) vises når man holder musen over den. */
-button.ab-wish-locked,
-button.ab-wish-locked:hover,
-button.ab-wish-locked:focus-visible {
-  background: #e5e9ec !important;
-  color: #7b8a94 !important;
-  border-color: #d3dae0 !important;
-  box-shadow: none !important;
-  cursor: not-allowed !important;
 }
 
 .ab-link-button {
   display: block;
   text-align: center;
   text-decoration: none;
+}
+
+@media (max-width: 640px) {
+  .ab-bar {
+    padding: 16px 16px;
+  }
+
+  .ab-welcome {
+    display: none;
+  }
+
+  .ab-logo {
+    font-size: 22px;
+  }
+
+  .ab-back,
+  .ab-login,
+  .ab-logout,
+  .ab-cart {
+    font-size: 13px;
+    padding: 8px 14px;
+  }
+}
+
+/* ---------- «Legg til boligønske» når den er låst (ikke innlogget / bekreftet) ----------
+   Knappen får aria-disabled i stedet for disabled, slik at forklaringen (title)
+   vises når man holder musen over den. */
+html body button.ab-wish-locked,
+html body button.ab-wish-locked:hover,
+html body button.ab-wish-locked:focus-visible {
+  background: #e2e8f0 !important;
+  color: #94a3b8 !important;
+  border-color: #e2e8f0 !important;
+  box-shadow: none !important;
+  cursor: not-allowed !important;
+}
+
+/* ============================================================
+   Prosjektappene A, B og C: samme uttrykk som forsiden.
+   De har egne store stilark, så reglene her bruker `html body` for å
+   vinne over dem uten å endre filene deres.
+   ============================================================ */
+
+/* Innholdet ligger i ett avrundet hvitt kort på den mørke bakgrunnen. */
+html body :is(.pa, .pb, .pc) {
+  width: min(1280px, calc(100% - 32px));
+  max-width: none;
+  margin: 8px auto 48px;
+  padding-top: 32px;
+  border-radius: var(--ab-radius-card);
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.35);
+  font-family: var(--ab-font);
+}
+
+/* Hovedhandling («Legg til boligønske» ...): himmelblå pille */
+html body :is(.pa-green, .pb-green, .pc-green) {
+  background: var(--ab-accent);
+  color: #fff;
+  border-radius: 99px;
+  font-weight: 800;
+}
+
+html body :is(.pa-green, .pb-green, .pc-green):not(:disabled):hover {
+  background: var(--ab-accent-hover);
+}
+
+/* Sekundærhandling: lys himmelblå pille */
+html body :is(.pa-blue, .pb-blue, .pc-blue) {
+  background: var(--ab-accent-soft);
+  color: var(--ab-accent-text);
+  border-radius: 99px;
+  font-weight: 700;
+}
+
+html body :is(.pa-blue, .pb-blue, .pc-blue):not(:disabled):hover {
+  background: var(--ab-accent-soft-hover);
+}
+
+html body :is(.pa-back, .pb-back, .pc-back) {
+  color: var(--ab-accent-text);
+  font-weight: 600;
+}
+
+/* Faner og valgt sesong */
+html body :is(.pa-tabs, .pb-tabs, .pc-tabs) button:is(.pa-tab-active, .pb-tab-active, .pc-tab-active) {
+  border-bottom-color: var(--ab-accent);
+  background: var(--ab-accent-soft);
+  color: var(--ab-text);
+}
+
+html body :is(.pa-controls, .pb-controls, .pc-controls, .pa-season-grid, .pb-season-grid, .pc-season-grid)
+  button:is(.pa-active, .pb-active, .pc-active) {
+  background: var(--ab-accent-soft);
+  border-color: var(--ab-accent);
+  color: var(--ab-text);
+}
+
+html body :is(.pa, .pb, .pc) :is(h1, h2, h3) {
+  font-weight: 800;
+  letter-spacing: -0.3px;
 }

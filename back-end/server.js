@@ -1,7 +1,6 @@
 require("dotenv").config();
 
 const bcrypt = require("bcryptjs");
-const crypto = require("crypto");
 const express = require("express");
 const session = require("express-session");
 const path = require("path");
@@ -9,15 +8,17 @@ const { createBuildingRepository } = require("./buildings");
 const { createChatHandler } = require("./chat");
 const { createAdminRepository } = require("./admin");
 const { createProfileRepository } = require("./profile");
-const {
-  defaultDatabaseFile,
-  isUniqueViolation,
-  openDatabase,
-  runInTransaction,
-} = require("./database");
+const { defaultDatabaseFile, openDatabase } = require("./database");
 const { createProjectRepository } = require("./projects");
 const { createRateLimiter } = require("./rateLimiter");
 const { loadSessionSecret, SqliteSessionStore } = require("./sessionStore");
+const {
+  createUserRepository,
+  DuplicateEmailError,
+  InvalidUserError,
+  ProtectedUserError,
+  UserNotFoundError,
+} = require("./users");
 const {
   createWishRepository,
   InvalidWishesError,
@@ -244,6 +245,7 @@ app.get("/api/profile", requireLogin, (request, response) => {
 // Standard er nei: både sidene og API-et krever innlogging OG admin-rolle, som
 // leses fra databasen for hver forespørsel (ikke fra sesjonen).
 const adminRepository = createAdminRepository(database);
+const userRepository = createUserRepository(database);
 
 function isAdminRequest(request) {
   return Boolean(
@@ -324,6 +326,32 @@ app.get(
     notifications: adminRepository.listNotifications(),
   })),
 );
+app.get("/admin/brukere", requireAdminPage, (request, response) => {
+  response.sendFile(path.join(projectRoot, "frontend", "admin", "brukere.html"));
+});
+
+app.post("/api/admin/users", requireAdmin, async (request, response) => {
+  try {
+    const user = await userRepository.createCustomer(request.body);
+    response.status(201).json({ user });
+  } catch (error) {
+    if (respondToUserError(error, response)) return;
+    console.error("Admin kunne ikke opprette bruker:", error);
+    response.status(500).json({ error: "Kunne ikke lagre brukeren." });
+  }
+});
+
+app.delete("/api/admin/users/:userId", requireAdmin, (request, response) => {
+  try {
+    userRepository.deleteCustomer(request.params.userId);
+    response.json({ ok: true });
+  } catch (error) {
+    if (respondToUserError(error, response)) return;
+    console.error("Admin kunne ikke slette bruker:", error);
+    response.status(500).json({ error: "Kunne ikke slette brukeren." });
+  }
+});
+
 app.post("/api/admin/notifications/:userId/seen", requireAdmin, (request, response) => {
   try {
     if (!adminRepository.markNotificationSeen(request.params.userId)) {
@@ -337,50 +365,29 @@ app.post("/api/admin/notifications/:userId/seen", requireAdmin, (request, respon
   }
 });
 
+// Oversetter kjente brukerfeil til HTTP-svar. Returnerer false for ukjente feil.
+function respondToUserError(error, response) {
+  if (error instanceof InvalidUserError) {
+    response.status(400).json({ error: error.message });
+  } else if (error instanceof DuplicateEmailError) {
+    response.status(409).json({ error: error.message });
+  } else if (error instanceof UserNotFoundError) {
+    response.status(404).json({ error: error.message });
+  } else if (error instanceof ProtectedUserError) {
+    // 409, ikke 403: admin-sidene tolker 403 som «du har mistet tilgangen».
+    response.status(409).json({ error: error.message });
+  } else {
+    return false;
+  }
+  return true;
+}
+
 app.post("/api/register", async (request, response) => {
-  const body = request.body || {};
-  const name = typeof body.name === "string" ? body.name.trim() : "";
-  const email =
-    typeof body.email === "string" ? body.email.trim().toLowerCase() : "";
-  const password = typeof body.password === "string" ? body.password : "";
-
-  if (!name || name.length > 100 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
-    response
-      .status(400)
-      .json({ error: "Skriv inn gyldig navn og e-postadresse." });
-    return;
-  }
-  if (password.length < 6 || Buffer.byteLength(password, "utf8") > 72) {
-    response
-      .status(400)
-      .json({ error: "Passordet må være mellom 6 og 72 tegn." });
-    return;
-  }
-
   try {
-    const passwordHash = await bcrypt.hash(password, 12);
-    const userId = crypto.randomUUID();
-
-    runInTransaction(database, () => {
-      database
-        .prepare(
-          "INSERT INTO users (authUid, id, email, name, password_hash, created_at) VALUES (?, ?, ?, ?, ?, CURRENT_TIMESTAMP)",
-        )
-        .run(crypto.randomUUID(), userId, email, name, passwordHash);
-      database
-        .prepare("INSERT INTO roles (id, userId, roleName) VALUES (?, ?, ?)")
-        .run(crypto.randomUUID(), userId, "user");
-    });
-
+    await userRepository.createCustomer(request.body);
     response.status(201).json({ message: "Brukeren ble registrert." });
   } catch (error) {
-    if (isUniqueViolation(error)) {
-      response
-        .status(409)
-        .json({ error: "En bruker med denne e-postadressen finnes allerede." });
-      return;
-    }
-
+    if (respondToUserError(error, response)) return;
     console.error("Registrering feilet:", error);
     response.status(500).json({ error: "Kunne ikke lagre brukeren." });
   }

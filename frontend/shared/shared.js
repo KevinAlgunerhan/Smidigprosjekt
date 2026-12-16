@@ -330,7 +330,17 @@
     var back = el("a", "ab-back", "← Tilbake til forsiden");
     back.href = "/";
 
-    var brand = el("span", "ab-brand", "EIER Boligvelger");
+    /* Logoen er den samme som på forsiden: Bolig.Velgerne */
+    var logo = el("a", "ab-logo");
+    logo.href = "/";
+    logo.setAttribute("aria-label", "Bolig.Velgerne – til forsiden");
+    logo.appendChild(document.createTextNode("Bolig"));
+    logo.appendChild(el("span", "", "."));
+    logo.appendChild(document.createTextNode("Velgerne"));
+
+    var left = el("div", "ab-left");
+    left.appendChild(logo);
+    left.appendChild(back);
 
     cartButton = el("button", "ab-cart");
     cartButton.type = "button";
@@ -346,8 +356,7 @@
     right.appendChild(userArea);
     right.appendChild(cartButton);
 
-    bar.appendChild(back);
-    bar.appendChild(brand);
+    bar.appendChild(left);
     bar.appendChild(right);
     document.body.insertBefore(bar, document.body.firstChild);
   }

@@ -9,7 +9,7 @@
   padding: 12px 20px;
   border: none;
   border-radius: 25px;
-  background: #2563eb;
+  background: #0ea5e9;
   color: white;
   font-size: 15px;
   cursor: pointer;
@@ -32,7 +32,7 @@
   justify-content: space-between;
   align-items: center;
   padding: 10px 15px;
-  background: #2563eb;
+  background: #0ea5e9;
   color: white;
 }
 
@@ -66,7 +66,7 @@
 }
 
 .msg.user {
-  background: #2563eb;
+  background: #0ea5e9;
   color: white;
   align-self: flex-end;
 }
@@ -86,7 +86,7 @@
 .chat-form button {
   padding: 0 15px;
   border: none;
-  background: #2563eb;
+  background: #0ea5e9;
   color: white;
   cursor: pointer;
 }

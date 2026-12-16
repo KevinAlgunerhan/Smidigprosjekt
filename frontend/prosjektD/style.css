@@ -1,26 +1,34 @@
 :root {
-  --bg: #ffffff;
+  --bg: #0b1220;
   --card: #ffffff;
-  --ink: #253746;
-  --muted: #657681;
-  --line: #d8dfe3;
-  --blue: #d5e5fa;
-  --blue-strong: #2f6fb0;
-  --green: #d9ebd3;
-  --green-strong: #3d7a2a;
+  --ink: #0f172a;
+  --muted: #64748b;
+  --line: #e2e8f0;
+  --blue: #e0f2fe;
+  --blue-strong: #0ea5e9;
+  --green: #dcfce7;
+  --green-strong: #15803d;
   --radius: 10px;
 }
 * { box-sizing: border-box; }
 body {
   margin: 0;
-  font-family: Arial, Helvetica, sans-serif;
+  font-family: "Manrope", system-ui, sans-serif;
   background: var(--bg);
   color: var(--ink);
 }
 button { font: inherit; cursor: pointer; }
 .link { background: none; border: 0; color: var(--ink); font-weight: 600; font-size: 14px; padding: 0; }
 .link:hover { text-decoration: underline; }
-main { max-width: 1100px; margin: 0 auto; padding: 32px 24px 64px; }
+main {
+  width: min(1100px, calc(100% - 32px));
+  margin: 8px auto 48px;
+  padding: 32px 24px 64px;
+  background: #ffffff;
+  color: var(--ink);
+  border-radius: 22px;
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.35);
+}
 h1 { text-align: center; margin: 0 0 8px; font-size: 28px; }
 h1.left, .left { text-align: left; }
 .sub { text-align: center; color: var(--muted); margin: 0 0 28px; font-weight: 500; }
@@ -52,9 +60,10 @@ h3 { font-size: 15px; margin: 20px 0 10px; }
 .plan .room.clickable { cursor: pointer; }
 .plan .room.clickable:hover rect { fill: #eef5fb; }
 .plan .room.sel rect { fill: var(--blue); stroke: var(--blue-strong); stroke-width: 3; }
-.btn { border: 0; border-radius: 6px; padding: 10px 14px; font-weight: 600; background: var(--blue); color: var(--ink); }
+.btn { border: 0; border-radius: 99px; padding: 10px 18px; font-weight: 700; background: var(--blue); color: #0369a1; }
 .btn:hover { filter: brightness(0.96); }
-.btn.green { background: var(--green); }
+.btn.green { background: #0ea5e9; color: #fff; font-weight: 800; }
+.btn.green:hover:not(:disabled) { background: #0284c7; filter: none; }
 .btn:disabled { opacity: 0.55; cursor: not-allowed; }
 .btn.small { padding: 6px 10px; font-size: 13px; }
 .empty { text-align: center; color: var(--muted); padding: 40px 0; }

@@ -58,6 +58,14 @@ Database
   skal endre.
 - Bruk en annen fil med `DB_FILE=...` i `.env`.
 
+Design
+------
+Alle sidene bruker forsidens uttrykk: mørk marineblå bakgrunn, Manrope-font,
+himmelblå pillknapper og avrundede hvite kort. Det felles temaet ligger i
+`frontend/shared/shared.css`. Prosjektene A, B og C har egne store stilark, så
+temaet overstyrer det mest synlige derfra (knapper, kort, faner). Bruk de
+`--ab-*` fargene i `shared.css` for nye sider.
+
 Min side
 --------
 Innloggede kunder har en «Min side»-knapp på forsiden og alle prosjektsidene.
@@ -75,6 +83,9 @@ Admin
   forsiden.
 - `/admin` (dashbord) viser registrerte kunder. `/admin/varsler` viser kunder som
   har bekreftet og sendt boligønskene sine, med «Marker som lest».
+- `/admin/brukere` lar admin legge til kunder og slette kunder. Sletting fjerner
+  også kundens boligønsker og logger dem ut med en gang. Admin-brukere kan ikke
+  slettes eller opprettes derfra (bruk `npm run make-admin`).
 - Tilgangen sjekkes på serveren for hver forespørsel, og rollen leses fra
   databasen (tabellen `roles`). Fjernes rollen, mister brukeren tilgangen med en
   gang.

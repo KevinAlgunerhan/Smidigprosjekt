@@ -2,7 +2,7 @@
   box-sizing: border-box;
   margin: 0;
   padding: 0;
-  font-family: system-ui, -apple-system, sans-serif;
+  font-family: "Manrope", system-ui, -apple-system, sans-serif;
 }
 
 body {
@@ -10,9 +10,8 @@ body {
   display: flex;
   align-items: center;
   justify-content: center;
-  background: #fff9dd;
-  color: #0f172a;
   padding: 1rem;
+  /* bakgrunn, font og tekstfarge kommer fra /frontend/shared/shared.css (som forsiden) */
 }
 
 .back-button {
@@ -24,37 +23,41 @@ body {
   gap: 0.4rem;
   padding: 0.5rem 0.9rem;
   border-radius: 999px;
-  background: #ffffff;
-  color: #1049cf;
+  border: 1px solid rgba(255, 255, 255, 0.5);
+  background: transparent;
+  color: #ffffff;
   font-size: 0.9rem;
   font-weight: 600;
   text-decoration: none;
-  box-shadow: 0 4px 12px rgba(15, 23, 42, 0.08);
 }
 
 .back-button:hover,
 .back-button:focus-visible {
-  background: #eef3ff;
+  background: rgba(255, 255, 255, 0.15);
 }
 
 .login-card {
   background: #ffffff;
+  color: #0f172a;
   padding: 2rem;
-  border-radius: 14px;
-  box-shadow: 0 12px 30px rgba(15, 23, 42, 0.08);
+  border-radius: 22px;
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.35);
   width: 100%;
   max-width: 420px;
 }
 
 .brand {
-  display: flex;
-  align-items: center;
-  gap: 0.65rem;
+  display: block;
   text-decoration: none;
-  color: #1049cf;
-  font-size: 1rem;
-  font-weight: 600;
+  color: #0f172a;
+  font-size: 1.5rem;
+  font-weight: 800;
+  letter-spacing: -0.5px;
   margin-bottom: 1.5rem;
+}
+
+.brand-dot {
+  color: #0ea5e9;
 }
 
 .brand-mark {
@@ -63,10 +66,10 @@ body {
   justify-content: center;
   width: 32px;
   height: 32px;
-  border-radius: 8px;
-  background: #0f172a;
+  border-radius: 10px;
+  background: #0ea5e9;
   color: #ffffff;
-  font-weight: 700;
+  font-weight: 800;
   flex-shrink: 0;
 }
 
@@ -102,8 +105,8 @@ body {
 
 .field input:focus {
   outline: none;
-  border-color: #2563eb;
-  box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.15);
+  border-color: #0ea5e9;
+  box-shadow: 0 0 0 3px rgba(14, 165, 233, 0.2);
 }
 
 .password-wrap {
@@ -152,7 +155,7 @@ body {
 
 .options a,
 .register a {
-  color: #2563eb;
+  color: #0369a1;
   text-decoration: none;
   font-weight: 600;
 }
@@ -193,17 +196,17 @@ body {
 .submit {
   width: 100%;
   padding: 0.75rem;
-  background: #2563eb;
+  background: #0ea5e9;
   color: #ffffff;
   border: none;
-  border-radius: 10px;
+  border-radius: 99px;
   font-size: 1rem;
-  font-weight: 600;
+  font-weight: 800;
   cursor: pointer;
 }
 
 .submit:hover {
-  background: #1d4ed8;
+  background: #0284c7;
 }
 
 .register {
