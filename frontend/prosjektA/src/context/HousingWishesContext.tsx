@@ -9,14 +9,19 @@ import type {
   MoveDirection,
 } from "../types/housing";
 
-/* FELLES HANDLEKURV
-   Boligønskene lagres av frontend/shared/shared.js (window.AluminiumWishes),
-   slik at prosjekt A, B og D ser den samme listen. */
+/* FELLES BOLIGØNSKER
+   Ønskene lagres av frontend/shared/shared.js (window.AluminiumWishes) på
+   serveren, per innlogget bruker. Samme liste vises i prosjekt A, B, C og D. */
+
+/* loading = vet ikke ennå, anonymous = ikke innlogget,
+   locked = listen er bekreftet, open = kan legge til ønsker */
+type WishAccess = "loading" | "anonymous" | "locked" | "open";
 
 interface SharedWishesApi {
   list: () => HousingWish[];
   has: (id: string, projectId: string) => boolean;
-  isConfirmed: () => boolean;
+  access: () => WishAccess;
+  accessMessage: () => string;
   toggle: (wish: HousingWish) => boolean;
   remove: (id: string, projectId: string) => void;
   move: (index: number, direction: MoveDirection) => void;
@@ -29,14 +34,15 @@ declare global {
   }
 }
 
-/* Tom handlekurv hvis felles-scriptet mangler, så siden fortsatt vises. */
+/* Hvis felles-scriptet mangler, kan ingen legge til ønsker (siden vises likevel). */
 
 const emptyWishes: HousingWish[] = [];
 
 const fallbackApi: SharedWishesApi = {
   list: () => emptyWishes,
   has: () => false,
-  isConfirmed: () => false,
+  access: () => "anonymous",
+  accessMessage: () => "Du må være innlogget for å legge til boligønsker",
   toggle: () => false,
   remove: () => undefined,
   move: () => undefined,
@@ -51,8 +57,11 @@ const sharedWishes = (): SharedWishesApi =>
 interface HousingWishesContextType {
   wishes: HousingWish[];
 
-  /* Handlekurven er bekreftet og kan ikke endres */
-  locked: boolean;
+  /* Kan brukeren legge til ønsker nå? (innlogget og ikke bekreftet) */
+  canWish: boolean;
+
+  /* Forklaring som vises ved hover når knappen er låst */
+  lockedMessage: string;
 
   toggleWish: (
     apartment: Pick<Apartment, "id">,
@@ -100,9 +109,9 @@ export function HousingWishesProvider({
     () => sharedWishes().list()
   );
 
-  const locked = useSyncExternalStore(
+  const access = useSyncExternalStore(
     subscribe,
-    () => sharedWishes().isConfirmed()
+    () => sharedWishes().access()
   );
 
   /* LEGG TIL ELLER FJERN BOLIGØNSKE */
@@ -148,7 +157,8 @@ export function HousingWishesProvider({
     <HousingWishesContext.Provider
       value={{
         wishes,
-        locked,
+        canWish: access === "open",
+        lockedMessage: sharedWishes().accessMessage(),
         toggleWish,
         isWish,
         moveWish,

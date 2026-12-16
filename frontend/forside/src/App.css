@@ -119,6 +119,26 @@ nav .login {
   border: 1px solid rgba(255, 255, 255, 0.5);
   border-radius: 99px;
 }
+nav .logout {
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+nav .logout:hover {
+  background: rgba(255, 255, 255, 0.15);
+}
+.topbar-left {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 8px 18px;
+}
+.welcome {
+  font-weight: 600;
+  opacity: 0.9;
+}
 
 /* ---------- Hovedfelt ---------- */
 .hero {

@@ -51,7 +51,7 @@ export default function House({ project, selected, onSelect }) {
       role="button"
       tabIndex={0}
       aria-pressed={selected}
-      aria-label={"Prosjekt " + project.id + ": " + project.name}
+      aria-label={project.name}
     >
       <div className="house" style={houseStyle}>
         <div
@@ -80,8 +80,7 @@ export default function House({ project, selected, onSelect }) {
         </div>
       </div>
       <div className="label">
-        <b>Prosjekt {project.id}</b>
-        <span>{project.name}</span>
+        <b>{project.name}</b>
       </div>
     </div>
   );

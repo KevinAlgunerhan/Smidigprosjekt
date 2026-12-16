@@ -47,7 +47,7 @@ export default function Projects({
 
           <div className="info-price">
             <small>Pris fra</small>
-            <strong>kr {selectedProject.price}</strong>
+            <strong>kr {selectedProject.price.toLocaleString("nb-NO")}</strong>
           </div>
 
           {projectPages[selectedProject.id] ? (

@@ -6,14 +6,20 @@ import type {
   Project,
 } from "../types/housing";
 
-// FELLES HANDLEKURV
-// Boligønskene lagres av frontend/shared/shared.js (window.AluminiumWishes),
-// slik at prosjekt A, B og D ser den samme listen.
+// FELLES BOLIGØNSKER
+// Ønskene lagres av frontend/shared/shared.js (window.AluminiumWishes) på
+// serveren, per innlogget bruker. Samme liste vises i prosjekt A, B, C og D.
+
+// Kan brukeren legge til ønsker nå?
+// loading = vet ikke ennå, anonymous = ikke innlogget,
+// locked = listen er bekreftet, open = ja.
+type WishAccess = "loading" | "anonymous" | "locked" | "open";
 
 interface SharedWishesApi {
   list: () => HousingWish[];
   has: (id: string, projectId: string) => boolean;
-  isConfirmed: () => boolean;
+  access: () => WishAccess;
+  accessMessage: () => string;
   toggle: (wish: HousingWish) => boolean;
   subscribe: (listener: () => void) => () => void;
 }
@@ -24,14 +30,15 @@ declare global {
   }
 }
 
-// Tom handlekurv hvis felles-scriptet mangler, så siden fortsatt vises.
+// Hvis felles-scriptet mangler, kan ingen legge til ønsker (siden vises likevel).
 
 const emptyWishes: HousingWish[] = [];
 
 const fallbackApi: SharedWishesApi = {
   list: () => emptyWishes,
   has: () => false,
-  isConfirmed: () => false,
+  access: () => "anonymous",
+  accessMessage: () => "Du må være innlogget for å legge til boligønsker",
   toggle: () => false,
   subscribe: () => () => undefined,
 };
@@ -44,17 +51,17 @@ const subscribe = (listener: () => void) =>
 
 export function useHousingWishes() {
 
-  // Abonnerer på endringer, slik at knappene oppdateres
-  // når handlekurven endres fra toppstolpen eller en annen side.
+  // Abonnerer på endringer, slik at knappene oppdateres når
+  // ønskelisten eller innloggingen endres (også fra toppstolpen).
 
   useSyncExternalStore(
     subscribe,
     () => sharedWishes().list()
   );
 
-  const locked = useSyncExternalStore(
+  const access = useSyncExternalStore(
     subscribe,
-    () => sharedWishes().isConfirmed()
+    () => sharedWishes().access()
   );
 
   const isWish = (
@@ -73,5 +80,12 @@ export function useHousingWishes() {
     });
   };
 
-  return { isWish, toggleWish, locked };
+  return {
+    isWish,
+    toggleWish,
+    // true når «legg til boligønske» er tillatt
+    canWish: access === "open",
+    // Forklaring som vises ved hover når knappen er låst
+    lockedMessage: sharedWishes().accessMessage(),
+  };
 }

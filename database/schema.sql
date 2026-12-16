@@ -51,6 +51,8 @@ CREATE TABLE IF NOT EXISTS settings (
     FOREIGN KEY (userId) REFERENCES users(id) ON DELETE CASCADE
 );
 
+-- priceFrom er «pris fra» for prosjekter uten leiligheter i `apartments`.
+-- Finnes det leiligheter, brukes laveste pris blant dem i stedet (se back-end/projects.js).
 CREATE TABLE IF NOT EXISTS projects (
     id TEXT NOT NULL PRIMARY KEY,
     name TEXT NOT NULL,
@@ -64,10 +66,10 @@ CREATE TABLE IF NOT EXISTS projects (
 );
 
 INSERT OR IGNORE INTO projects (id, name, place, homes, priceFrom, status, wallColor, roofColor, sortOrder) VALUES
-    ('A', 'Amez',    'Oslo', 40, 10, 'Kommer snart',   '#fde68a', '#7c2d12', 1),
-    ('B', 'Laibah',  'Oslo', 24, 10, 'Salgsstart nå',  '#f4efe6', '#c2410c', 2),
-    ('C', 'Sabrina', 'Oslo', 12, 10, 'Få igjen',       '#dbeafe', '#1e3a8a', 3),
-    ('D', 'Danish',  'Oslo', 18, 10, 'Salgsstart nå',  '#d1fae5', '#065f46', 4);
+    ('A', 'Prosjekt A', 'Oslo', 40, 5000000, 'Kommer snart',   '#fde68a', '#7c2d12', 1),
+    ('B', 'Prosjekt B', 'Oslo', 24, 5000000, 'Salgsstart nå',  '#f4efe6', '#c2410c', 2),
+    ('C', 'Prosjekt C', 'Oslo', 12, 5000000, 'Få igjen',       '#dbeafe', '#1e3a8a', 3),
+    ('D', 'Prosjekt D', 'Oslo', 18, 2900000, 'Salgsstart nå',  '#d1fae5', '#065f46', 4);
 
 CREATE TABLE IF NOT EXISTS apartments (
     id TEXT NOT NULL PRIMARY KEY,
@@ -147,3 +149,41 @@ INSERT OR IGNORE INTO project_amenities (projectId, sortOrder, label) VALUES
     ('D', 3, 'Buss/trikk 4 min'),
     ('D', 4, 'Marka 12 min'),
     ('D', 5, 'Fjorden 15 min');
+
+-- Boligønsker per innlogget bruker (prioritert rekkefølge i `position`).
+-- apartmentId har ingen fremmednøkkel: leilighetene i prosjekt A og B ligger
+-- foreløpig i frontend-koden og ikke i `apartments`.
+-- En admin-side kan senere lese disse tabellene direkte.
+CREATE TABLE IF NOT EXISTS wishes (
+    userId TEXT NOT NULL,
+    projectId TEXT NOT NULL,
+    apartmentId TEXT NOT NULL,
+    position INTEGER NOT NULL,
+    createdAt TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    PRIMARY KEY (userId, projectId, apartmentId),
+    FOREIGN KEY (userId) REFERENCES users(id) ON DELETE CASCADE,
+    FOREIGN KEY (projectId) REFERENCES projects(id) ON DELETE CASCADE
+);
+
+-- En rad finnes bare når brukeren har bekreftet ønskene sine.
+CREATE TABLE IF NOT EXISTS wish_lists (
+    userId TEXT NOT NULL PRIMARY KEY,
+    confirmedAt TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY (userId) REFERENCES users(id) ON DELETE CASCADE
+);
+
+-- Innloggingssesjoner. Ligger i databasen så brukere forblir innlogget når
+-- serveren startes på nytt (se back-end/sessionStore.js).
+CREATE TABLE IF NOT EXISTS sessions (
+    sid TEXT NOT NULL PRIMARY KEY,
+    data TEXT NOT NULL,
+    expiresAt INTEGER NOT NULL
+);
+CREATE INDEX IF NOT EXISTS sessions_expires_at ON sessions (expiresAt);
+
+-- Hemmeligheter generert første gang serveren starter (f.eks. nøkkelen som
+-- signerer innloggingskapselen), hvis de ikke er satt i .env.
+CREATE TABLE IF NOT EXISTS app_secrets (
+    name TEXT NOT NULL PRIMARY KEY,
+    value TEXT NOT NULL
+);

@@ -49,6 +49,10 @@ Database
   `schema.sql` endres. For å starte på nytt med dataene i `schema.sql`: stopp
   serveren og slett `database/aluminium.db` (og `.db-wal`/`.db-shm` hvis de
   finnes). Da forsvinner også registrerte brukere.
+- Boligønsker til innloggede brukere lagres i tabellene `wishes` (ett ønske per
+  rad, med rekkefølge) og `wish_lists` (finnes bare når ønskene er bekreftet).
+  Man må være innlogget for å legge til boligønsker. Uten innlogging er knappen
+  grå og låst, med forklaring ved hover.
 - Vil du se eller endre innholdet, åpne `aluminium.db` i «DB Browser for
   SQLite» eller VS Code-utvidelsen «SQLite Viewer». Stopp serveren først hvis du
   skal endre.

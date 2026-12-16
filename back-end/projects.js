@@ -4,7 +4,13 @@ function createProjectRepository(database) {
   function listProjects() {
     const rows = database
       .prepare(
-        `SELECT id, name, place, homes, priceFrom, status, wallColor, roofColor
+        // «Pris fra» er laveste pris blant prosjektets leiligheter. Mangler de i
+        // databasen, brukes den lagrede prisen (projects.priceFrom).
+        `SELECT id, name, place, homes, status, wallColor, roofColor,
+                COALESCE(
+                  (SELECT MIN(price) FROM apartments WHERE apartments.projectId = projects.id),
+                  priceFrom
+                ) AS priceFrom
          FROM projects ORDER BY sortOrder, id`,
       )
       .all();
@@ -29,7 +35,7 @@ function describeProjectsForPrompt(projects) {
     .map(
       (project) =>
         `- ${project.name} (${project.place}): ${project.homes} boliger, ` +
-        `pris fra kr ${project.price}, status: ${project.status}`,
+        `pris fra kr ${project.price.toLocaleString("nb-NO")}, status: ${project.status}`,
     )
     .join("\n");
 }

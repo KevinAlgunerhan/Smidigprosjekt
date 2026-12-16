@@ -1,45 +1,38 @@
-/* Felles for alle prosjektsidene (A, B, D ...): boligønsker som handlekurv og
-   en lik toppstolpe med «Tilbake til forsiden». Lastes som vanlig <script> før
-   appene, og eksponerer window.AluminiumWishes.
+/* Felles for alle prosjektsidene (A, B, C, D): boligønsker og en lik toppstolpe
+   med «Tilbake til forsiden». Lastes som vanlig <script> før appene, og
+   eksponerer window.AluminiumWishes.
 
-   Handlekurven lagres i localStorage under én nøkkel. Alle prosjektsidene ligger
-   på samme adresse, så de ser den samme listen. */
+   Boligønsker krever innlogging og lagres på serveren per bruker (/api/wishes).
+   Alle prosjektsidene ligger på samme adresse og deler innloggingen (cookie). */
 (function () {
   "use strict";
 
   if (window.AluminiumWishes) return;
 
-  var WISHES_KEY = "aluminium-housing-wishes";
-  var CONFIRMED_KEY = "aluminium-housing-wishes-confirmed";
   var MAX_TEXT_LENGTH = 100;
   /* Samme oppslag som projectPages i frontend/forside/src/data.js. */
-  var PROJECT_PAGES = { A: "/prosjektA", B: "/prosjektB", D: "/prosjektD" };
+  var PROJECT_PAGES = {
+    A: "/prosjektA",
+    B: "/prosjektB",
+    C: "/prosjektC",
+    D: "/prosjektD",
+  };
+
+  /* Hvorfor «legg til boligønske» er låst. Tom tekst = ikke noe å forklare. */
+  var ACCESS_MESSAGES = {
+    loading: "",
+    anonymous: "Du må være innlogget for å legge til boligønsker",
+    locked: "Ønskene dine er bekreftet og kan ikke endres",
+    open: "",
+  };
 
   var listeners = [];
   /* Prosjektnavn fra databasen (/api/projects), så alle sider viser samme navn. */
   var projectNames = {};
-  var memoryStore = {};
-  var cachedRaw = null;
-  var cachedWishes = [];
-
-  /* ---------- Lagring (tåler at localStorage er blokkert) ---------- */
-
-  function readStorage(key) {
-    try {
-      return window.localStorage.getItem(key);
-    } catch (error) {
-      return memoryStore[key] === undefined ? null : memoryStore[key];
-    }
-  }
-
-  function writeStorage(key, value) {
-    try {
-      if (value === null) window.localStorage.removeItem(key);
-      else window.localStorage.setItem(key, value);
-    } catch (error) {
-      memoryStore[key] = value;
-    }
-  }
+  var account = { user: null, wishes: [], confirmed: false };
+  var sessionReady = false;
+  var writeSequence = 0;
+  var pendingWrites = 0;
 
   function isValidText(value) {
     return (
@@ -49,7 +42,7 @@
     );
   }
 
-  /* Lagret data er ikke betrodd: bare velformede ønsker slipper gjennom. */
+  /* Data fra serveren behandles ikke som betrodd: bare velformede ønsker slipper gjennom. */
   function parseWishes(raw) {
     if (!raw) return [];
     var parsed;
@@ -83,29 +76,35 @@
     return wishes;
   }
 
-  /* Samme objekt returneres til rå data endres (kreves av useSyncExternalStore). */
+  /* Samme objekt returneres til listen endres (kreves av useSyncExternalStore). */
   function list() {
-    var raw = readStorage(WISHES_KEY);
-    if (raw !== cachedRaw) {
-      cachedRaw = raw;
-      cachedWishes = parseWishes(raw);
-    }
-    return cachedWishes;
+    return account.wishes;
   }
 
   function isConfirmed() {
-    return readStorage(CONFIRMED_KEY) === "true";
+    return account.confirmed;
+  }
+
+  function isLoggedIn() {
+    return Boolean(account.user);
+  }
+
+  /* "loading" | "anonymous" | "locked" | "open": om bruker kan legge til ønsker nå. */
+  function access() {
+    if (!sessionReady) return "loading";
+    if (!account.user) return "anonymous";
+    if (account.confirmed) return "locked";
+    return "open";
+  }
+
+  function accessMessage() {
+    return ACCESS_MESSAGES[access()];
   }
 
   function notify() {
     listeners.slice().forEach(function (listener) {
       listener();
     });
-  }
-
-  function saveWishes(wishes) {
-    writeStorage(WISHES_KEY, JSON.stringify(wishes));
-    notify();
   }
 
   function subscribe(listener) {
@@ -117,14 +116,126 @@
     };
   }
 
-  /* Endringer fra en annen fane eller prosjektside. */
-  window.addEventListener("storage", function (event) {
-    if (event.key === null || event.key === WISHES_KEY || event.key === CONFIRMED_KEY) {
-      notify();
-    }
-  });
+  /* ---------- Serverkall ---------- */
 
-  /* ---------- Handlekurv-operasjoner ---------- */
+  function api(method, url, body) {
+    var options = { method: method, credentials: "same-origin" };
+    if (body !== undefined) {
+      options.headers = { "Content-Type": "application/json" };
+      options.body = JSON.stringify(body);
+    }
+    return fetch(url, options).then(function (response) {
+      return response
+        .json()
+        .catch(function () {
+          return {};
+        })
+        .then(function (data) {
+          if (!response.ok) {
+            var error = new Error(data.error || "Forespørselen feilet");
+            error.status = response.status;
+            throw error;
+          }
+          return data;
+        });
+    });
+  }
+
+  function applyServerState(state) {
+    account.wishes = parseWishes(JSON.stringify(state.wishes));
+    account.confirmed = state.confirmed === true;
+    notify();
+  }
+
+  /* Utløpt sesjon: brukeren er ikke lenger innlogget. */
+  function leaveAccountMode() {
+    account = { user: null, wishes: [], confirmed: false };
+    notify();
+    updateUserUi();
+  }
+
+  function handleServerError(error) {
+    if (error.status === 401) {
+      leaveAccountMode();
+    } else {
+      refreshFromServer();
+    }
+  }
+
+  function refreshFromServer() {
+    if (!account.user || pendingWrites > 0) return;
+    api("GET", "/api/wishes").then(applyServerState).catch(handleServerError);
+  }
+
+  /* Hele listen sendes hver gang (maks 50 stk). Bare det siste svaret gjelder. */
+  function pushWishesToServer() {
+    var sequence = ++writeSequence;
+    pendingWrites++;
+    api("PUT", "/api/wishes", {
+      wishes: account.wishes.map(function (wish) {
+        return { id: wish.id, projectId: wish.projectId };
+      }),
+    })
+      .then(function (state) {
+        if (sequence === writeSequence) applyServerState(state);
+      })
+      .catch(function (error) {
+        pendingWrites--;
+        handleServerError(error);
+        pendingWrites++;
+      })
+      .then(function () {
+        pendingWrites--;
+      });
+  }
+
+  function saveWishes(wishes) {
+    account.wishes = wishes;
+    notify();
+    pushWishesToServer();
+  }
+
+  function enterAccountMode(user) {
+    return api("GET", "/api/wishes").then(function (server) {
+      account = {
+        user: user,
+        wishes: parseWishes(JSON.stringify(server.wishes)),
+        confirmed: server.confirmed === true,
+      };
+      updateUserUi();
+    });
+  }
+
+  /* Finner ut om noen er innlogget. Både «ja» og «nei» betyr at vi vet nok til
+     å låse opp eller forklare hvorfor knappene er låst. */
+  function loadSession() {
+    api("GET", "/api/me")
+      .then(function (body) {
+        if (body.user && isValidText(body.user.name)) {
+          return enterAccountMode(body.user);
+        }
+      })
+      .catch(function () {
+        /* ikke innlogget, eller serveren svarer ikke */
+      })
+      .then(function () {
+        sessionReady = true;
+        updateUserUi();
+        notify();
+      });
+  }
+
+  function logout() {
+    api("POST", "/api/logout")
+      .catch(function () {
+        /* last siden uansett, så skjermen stemmer med sesjonen */
+      })
+      .then(function () {
+        window.location.reload();
+      });
+  }
+
+  /* ---------- Operasjoner (krever innlogging og en ubekreftet liste) ---------- */
 
   function has(id, projectId) {
     return list().some(function (wish) {
@@ -132,9 +243,9 @@
     });
   }
 
-  /* Legger til eller fjerner. Returnerer false når handlekurven er låst. */
+  /* Legger til eller fjerner. Returnerer false hvis det ikke er tillatt akkurat nå. */
   function toggle(wish) {
-    if (isConfirmed()) return false;
+    if (access() !== "open") return false;
     if (!isValidText(wish.id) || !isValidText(wish.projectId) || !isValidText(wish.projectName)) {
       return false;
     }
@@ -156,7 +267,7 @@
   }
 
   function remove(id, projectId) {
-    if (isConfirmed() || !has(id, projectId)) return;
+    if (access() !== "open" || !has(id, projectId)) return;
     saveWishes(
       list().filter(function (item) {
         return !(item.id === id && item.projectId === projectId);
@@ -168,7 +279,7 @@
   function move(index, direction) {
     var target = index + direction;
     var next = list().slice();
-    if (isConfirmed() || index < 0 || index >= next.length || target < 0 || target >= next.length) {
+    if (access() !== "open" || index < 0 || index >= next.length || target < 0 || target >= next.length) {
       return;
     }
     var moved = next[index];
@@ -178,15 +289,13 @@
   }
 
   function confirm() {
-    if (list().length === 0) return;
-    writeStorage(CONFIRMED_KEY, "true");
-    notify();
+    if (access() !== "open" || list().length === 0) return;
+    api("POST", "/api/wishes/confirm").then(applyServerState).catch(handleServerError);
   }
 
   function reset() {
-    writeStorage(CONFIRMED_KEY, null);
-    writeStorage(WISHES_KEY, null);
-    notify();
+    if (!account.user) return;
+    api("POST", "/api/wishes/reset").then(applyServerState).catch(handleServerError);
   }
 
   /* ---------- UI: små DOM-hjelpere (textContent, aldri innerHTML) ---------- */
@@ -209,6 +318,7 @@
 
   var bar = null;
   var cartButton = null;
+  var userArea = null;
   var cartCount = null;
   var drawer = null;
   var drawerBody = null;
@@ -231,10 +341,32 @@
     cartButton.appendChild(document.createTextNode(")"));
     cartButton.addEventListener("click", openCart);
 
+    userArea = el("span", "ab-user");
+    var right = el("div", "ab-right");
+    right.appendChild(userArea);
+    right.appendChild(cartButton);
+
     bar.appendChild(back);
     bar.appendChild(brand);
-    bar.appendChild(cartButton);
+    bar.appendChild(right);
     document.body.insertBefore(bar, document.body.firstChild);
+  }
+
+  /* «Velkommen, navn» + Logg ut når innlogget, ellers en lenke til innlogging. */
+  function updateUserUi() {
+    if (!userArea) return;
+    userArea.textContent = "";
+    if (account.user) {
+      userArea.appendChild(el("span", "ab-welcome", "Velkommen, " + account.user.name));
+      var logoutButton = el("button", "ab-logout", "Logg ut");
+      logoutButton.type = "button";
+      logoutButton.addEventListener("click", logout);
+      userArea.appendChild(logoutButton);
+    } else {
+      var loginLink = el("a", "ab-login", "Logg inn");
+      loginLink.href = "/login.html";
+      userArea.appendChild(loginLink);
+    }
   }
 
   function buildDrawer() {
@@ -318,6 +450,16 @@
       ),
     );
 
+    if (sessionReady && !account.user) {
+      drawerBody.appendChild(
+        el("p", "ab-empty", "Logg inn for å legge til og lagre boligønsker."),
+      );
+      var loginLink = el("a", "ab-primary ab-link-button", "Logg inn");
+      loginLink.href = "/login.html";
+      drawerBody.appendChild(loginLink);
+      return;
+    }
+
     if (wishes.length === 0) {
       drawerBody.appendChild(
         el("p", "ab-empty", "Du har ikke lagt til noen boliger ennå."),
@@ -391,12 +533,17 @@
     subscribe(refreshUi);
     refreshUi();
     loadProjectNames();
+    loadSession();
+    window.addEventListener("focus", refreshFromServer);
   }
 
   window.AluminiumWishes = {
     list: list,
     has: has,
     isConfirmed: isConfirmed,
+    isLoggedIn: isLoggedIn,
+    access: access,
+    accessMessage: accessMessage,
     toggle: toggle,
     remove: remove,
     move: move,

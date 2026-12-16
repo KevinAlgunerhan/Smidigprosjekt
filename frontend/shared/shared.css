@@ -52,6 +52,44 @@
   background: #c3d9f5;
 }
 
+.ab-right {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.ab-user {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.ab-welcome {
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.ab-logout,
+.ab-login {
+  padding: 10px 14px;
+  border: 1px solid var(--ab-border);
+  border-radius: 6px;
+  background: #ffffff;
+  color: var(--ab-text);
+  font: inherit;
+  font-weight: 600;
+  text-decoration: none;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.ab-logout:hover,
+.ab-login:hover,
+.ab-logout:focus-visible,
+.ab-login:focus-visible {
+  background: var(--ab-panel);
+}
+
 .ab-cart {
   border: none;
   border-radius: 6px;
@@ -216,8 +254,20 @@
     gap: 8px;
   }
 
-  .ab-brand {
+  .ab-brand,
+  .ab-welcome {
     display: none;
+  }
+
+  .ab-right,
+  .ab-user {
+    gap: 8px;
+  }
+
+  .ab-logout,
+  .ab-login {
+    font-size: 13px;
+    padding: 10px 12px;
   }
 
   .ab-back,
@@ -225,4 +275,23 @@
     font-size: 13px;
     padding: 10px 12px;
   }
+}
+
+/* ---------- «Legg til boligønske» når den er låst (ikke innlogget / bekreftet) ----------
+   Brukes av alle prosjektsidene. Knappen får aria-disabled i stedet for disabled,
+   slik at forklaringen (title) vises når man holder musen over den. */
+button.ab-wish-locked,
+button.ab-wish-locked:hover,
+button.ab-wish-locked:focus-visible {
+  background: #e5e9ec !important;
+  color: #7b8a94 !important;
+  border-color: #d3dae0 !important;
+  box-shadow: none !important;
+  cursor: not-allowed !important;
+}
+
+.ab-link-button {
+  display: block;
+  text-align: center;
+  text-decoration: none;
 }

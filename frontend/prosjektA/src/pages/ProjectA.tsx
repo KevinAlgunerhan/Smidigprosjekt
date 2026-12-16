@@ -177,7 +177,8 @@ export default function ProjectA({
   const {
     toggleWish,
     isWish,
-    locked,
+    canWish,
+    lockedMessage,
   } = useHousingWishes();
 
   /* FILTRERING */
@@ -313,9 +314,13 @@ export default function ProjectA({
 
   const wishButton = (a: Apartment) => (
     <button
-      className="pa-green"
-      disabled={!canChoose || locked}
-      onClick={() => toggleWish(a, projectA)}
+      className={canWish ? "pa-green" : "pa-green ab-wish-locked"}
+      disabled={!canChoose}
+      aria-disabled={!canWish}
+      title={canWish ? undefined : lockedMessage || undefined}
+      onClick={() => {
+        if (canWish) toggleWish(a, projectA);
+      }}
     >
       {isWish(a.id, projectA.id)
         ? "Fjern fra boligønsker"

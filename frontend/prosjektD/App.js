@@ -539,7 +539,7 @@ function renderProject() {
     })),
   ];
   app.innerHTML = `
-    <h1>Prosjekt ${PROJECT.id} – ${PROJECT.name}</h1>
+    <h1>${PROJECT.name}</h1>
     <p class="sub">Ett bygg · ${APARTMENTS.length} leiligheter · Utforsk og finn den som passer dine behov</p>
     <div class="filters">
       ${select("budget", "Budsjett", BUDGETS)}
@@ -604,8 +604,14 @@ const TABS = [
 function renderDetail() {
   const a = findApt(state.selected);
   const inList = wishStore?.has(a.id, PROJECT.id) ?? false;
-  const locked = wishStore?.isConfirmed() ?? false;
-  const disabled = !wishStore || locked;
+  const access = wishStore?.access() ?? "anonymous";
+  const canWish = access === "open";
+  /* Forklaring ved hover når knappen er låst (ikke innlogget / bekreftet). */
+  const lockedMessage =
+    wishStore?.accessMessage() ||
+    (access === "anonymous"
+      ? "Du må være innlogget for å legge til boligønsker"
+      : "");
   app.innerHTML = `
     <div class="detail">
       <button class="link" id="back-project">← Tilbake til Prosjekt ${PROJECT.id}</button>
@@ -615,10 +621,11 @@ function renderDetail() {
           <p class="sub left">${a.rooms} rom · ${bedLabel(a)} · ${a.floor}. etasje · ${a.area} m² · ${fmtMill(a.price)}</p>
         </div>
         <div class="actions">
-          <button class="btn green" id="add-wish" ${disabled ? "disabled" : ""}>
+          <button class="btn green${canWish ? "" : " ab-wish-locked"}" id="add-wish"
+            aria-disabled="${!canWish}" ${canWish || !lockedMessage ? "" : `title="${escapeHtml(lockedMessage)}"`}>
             ${inList ? "Fjern fra boligønsker ✓" : "Legg til boligønske"}</button>
           <p class="note left" id="detail-note">${
-            locked ? "Ønskene dine er bekreftet og kan ikke endres." : ""
+            access === "locked" ? "Ønskene dine er bekreftet og kan ikke endres." : ""
           }</p>
         </div>
       </div>
@@ -629,6 +636,7 @@ function renderDetail() {
     </div>`;
   $("#back-project").addEventListener("click", () => navigate("project"));
   $("#add-wish").addEventListener("click", () => {
+    if (!canWish) return;
     wishStore.toggle({
       id: a.id,
       projectId: PROJECT.id,

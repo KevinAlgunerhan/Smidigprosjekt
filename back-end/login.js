@@ -55,8 +55,7 @@ loginForm.addEventListener('submit', async (event) => {
       localStorage.removeItem('rememberedEmail');
     }
 
-    localStorage.setItem('currentUser', result.user.name);
-    alert(`Velkommen, ${result.user.name}!`);
+    window.location.href = '/';
   } catch (error) {
     showError('Kunne ikke kontakte serveren. Start Node-serveren (npm start).');
   }

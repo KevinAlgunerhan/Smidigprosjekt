@@ -24,5 +24,6 @@ export const slideTime = 5000;
 export const projectPages = {
   A: "/prosjektA",
   B: "/prosjektB",
+  C: "/prosjektC",
   D: "/prosjektD",
 };

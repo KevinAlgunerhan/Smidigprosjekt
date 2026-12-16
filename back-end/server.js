@@ -14,6 +14,12 @@ const {
 } = require("./database");
 const { createProjectRepository } = require("./projects");
 const { createRateLimiter } = require("./rateLimiter");
+const { loadSessionSecret, SqliteSessionStore } = require("./sessionStore");
+const {
+  createWishRepository,
+  InvalidWishesError,
+  WishListLockedError,
+} = require("./wishes");
 
 const app = express();
 const projectRoot = path.resolve(__dirname, "..");
@@ -34,11 +40,16 @@ try {
 
 app.disable("x-powered-by");
 app.use(express.json({ limit: "10kb" }));
+// Svar fra /api gjelder en bestemt bruker og skal aldri mellomlagres av nettleseren.
+app.use("/api", (request, response, next) => {
+  response.set("Cache-Control", "no-store");
+  next();
+});
 app.use(
   session({
     name: "aluminium_session",
-    secret:
-      process.env.SESSION_SECRET || crypto.randomBytes(32).toString("hex"),
+    secret: loadSessionSecret(database),
+    store: new SqliteSessionStore(database),
     resave: false,
     saveUninitialized: false,
     cookie: {
@@ -89,6 +100,12 @@ app.use(
 app.use(
   "/prosjektB",
   express.static(path.join(projectRoot, "frontend", "prosjektB", "dist")),
+);
+
+// Built React app (run `npm run build` in frontend/prosjektC). Vite base is /prosjektC/.
+app.use(
+  "/prosjektC",
+  express.static(path.join(projectRoot, "frontend", "prosjektC", "dist")),
 );
 
 app.get("/register.html", (request, response) => {
@@ -147,6 +164,61 @@ app.post(
   "/api/chat",
   chatRateLimit,
   createChatHandler({ listProjects: projectRepository.listProjects }),
+);
+
+const wishRepository = createWishRepository(database);
+const SQLITE_CONSTRAINT_FOREIGNKEY = 787;
+
+function requireLogin(request, response, next) {
+  if (!request.session.user) {
+    response.status(401).json({ error: "Du er ikke logget inn." });
+    return;
+  }
+  next();
+}
+
+// Kjører en ønskeoperasjon for innlogget bruker og oversetter kjente feil.
+function handleWishRequest(operation) {
+  return (request, response) => {
+    try {
+      response.json(operation(request.session.user.id, request.body));
+    } catch (error) {
+      if (error instanceof InvalidWishesError) {
+        response.status(400).json({ error: error.message });
+      } else if (error instanceof WishListLockedError) {
+        response.status(409).json({ error: error.message });
+      } else if (error?.errcode === SQLITE_CONSTRAINT_FOREIGNKEY) {
+        // Brukeren i sesjonen finnes ikke lenger i databasen.
+        response.status(401).json({ error: "Logg inn på nytt." });
+      } else {
+        console.error("Boligønsker feilet:", error);
+        response.status(500).json({ error: "Kunne ikke behandle boligønskene." });
+      }
+    }
+  };
+}
+
+app.get(
+  "/api/wishes",
+  requireLogin,
+  handleWishRequest((userId) => wishRepository.getWishList(userId)),
+);
+app.put(
+  "/api/wishes",
+  requireLogin,
+  handleWishRequest((userId, body) =>
+    wishRepository.replaceWishes(userId, body?.wishes),
+  ),
+);
+app.post(
+  "/api/wishes/confirm",
+  requireLogin,
+  handleWishRequest((userId) => wishRepository.confirmWishes(userId)),
+);
+app.post(
+  "/api/wishes/reset",
+  requireLogin,
+  handleWishRequest((userId) => wishRepository.resetWishes(userId)),
 );
 
 app.post("/api/register", async (request, response) => {

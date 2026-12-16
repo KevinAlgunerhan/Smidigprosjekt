@@ -280,7 +280,7 @@ export default function ProjectB({
 
   // BOLIGØNSKER (handlekurv i toppstolpen)
 
-  const { isWish, toggleWish, locked } =
+  const { isWish, toggleWish, canWish, lockedMessage } =
     useHousingWishes();
 
   function checkWish(apartmentId: string): boolean {
@@ -291,7 +291,7 @@ export default function ProjectB({
 
   function handleWish(apartment: Apartment): void {
 
-    if (!canChoose || locked || !apartment.available) {
+    if (!canChoose || !canWish || !apartment.available) {
       return;
     }
 
@@ -497,8 +497,10 @@ export default function ProjectB({
 
     return (
       <button
-        className="pb-green"
-        disabled={!canChoose || locked || !apartment.available}
+        className={canWish ? "pb-green" : "pb-green ab-wish-locked"}
+        disabled={!canChoose || !apartment.available}
+        aria-disabled={!canWish}
+        title={canWish ? undefined : lockedMessage || undefined}
         onClick={() =>
           handleWish(apartment)
         }
