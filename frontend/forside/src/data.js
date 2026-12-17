@@ -17,13 +17,5 @@ export const slides = [
 export const slideTime = 5000;
 
 // Prosjektene (navn, pris, status, farger) hentes nå fra databasen via
-// /api/projects. Endre dem i tabellen `projects`, ikke her.
-
-// 2) Egen side per prosjekt. Nøkkel = prosjekt-id fra databasen (A–E).
-//    Legg til en linje her når et nytt prosjekt får en side i server.js.
-export const projectPages = {
-  A: "/prosjektA",
-  B: "/prosjektB",
-  C: "/prosjektC",
-  D: "/prosjektD",
-};
+// /api/projects. Det gjelder også antall boliger og adressen til prosjektets egen
+// side. Endre dem i tabellen `projects`, ikke her.

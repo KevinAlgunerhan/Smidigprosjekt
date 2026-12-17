@@ -20,7 +20,7 @@ Databasen (`database/aluminium.db`) opprettes automatisk første gang serveren s
 
 ### Valgfritt: AI-chatten
 
-Chatten trenger en Gemini API-nøkkel. Uten den virker alt annet, men chatten svarer «AI-assistenten er ikke satt opp».
+Chatten trenger en Gemini API-nøkkel. Uten den virker alt annet, men chatten svarer «AI-assistenten er ikke satt opp». (Dette er gratis for enkel versjonen)
 
 1. Kopier `.env.example` til `.env` (`cp .env.example .env`, eller `Copy-Item .env.example .env` i PowerShell).
 2. Skriv nøkkelen etter `GEMINI_API_KEY=` i `.env`.
@@ -38,24 +38,24 @@ En admin opprettes **automatisk** første gang serveren starter (finnes den fra 
 
 Gå til **/login**. Admin sendes rett til dashbordet (`/admin`). Kunder kan registrere seg på **/register**, velge boliger de ønsker, og admin ser status på ønskene i dashbordet.
 
-- **Standardpassordet er bare for lokal utvikling.** Bytt det med `ADMIN_EMAIL` og `ADMIN_PASSWORD` i `.env` før du bruker prosjektet utenfor din egen PC. Med `NODE_ENV=production` opprettes ingen admin uten `ADMIN_PASSWORD`.
 - Flere admin? Registrer brukeren på **/register**, og kjør `npm run make-admin -- epost@eksempel.no`. Admin kan ikke opprettes fra nettsiden.
 
 ---
 
 ## 3. Hvem kan gjøre hva
 
-|                                                   |      Gjest      | Kunde | Admin |
-| ------------------------------------------------- | :-------------: | :---: | :---: |
-| Se forsiden, søke og se prosjekt A–D              |       ✅        |  ✅   |  ✅   |
-| Bruke AI-chatten                                  |       ✅        |  ✅   |  ✅   |
-| Registrere seg og logge inn                       |       ✅        |   –   |   –   |
-| Legge til boligønsker                             | 🔒 må logge inn |  ✅   |   –   |
-| Prioritere, fjerne og **bekrefte (sende)** ønsker |        –        |  ✅   |   –   |
-| **Min side** (profil og sendte ønsker)            |        –        |  ✅   |   –   |
-| **Dashbord:** antall kunder, kundeliste med søk   |        –        |   –   |  ✅   |
-| **Brukere:** legge til og slette kunder           |        –        |   –   |  ✅   |
-| **Varsler:** se sendte ønsker, «marker som lest»  |        –        |   –   |  ✅   |
+|                                                                     |      Gjest      | Kunde | Admin |
+| ------------------------------------------------------------------- | :-------------: | :---: | :---: |
+| Se forsiden, søke og se prosjekt A–D                                |       ✅        |  ✅   |  ✅   |
+| Bruke AI-chatten                                                    |       ✅        |  ✅   |  ✅   |
+| **Meld interesse** for et prosjekt                                  |       ✅        |  ✅   |   –   |
+| Registrere seg og logge inn                                         |       ✅        |   –   |   –   |
+| Legge til boligønsker                                               | 🔒 må logge inn |  ✅   |   –   |
+| Prioritere, fjerne og **bekrefte (sende)** ønsker                   |        –        |  ✅   |   –   |
+| **Min side** (profil og sendte ønsker)                              |        –        |  ✅   |   –   |
+| **Dashbord:** kunder, og antall interesserte per prosjekt           |        –        |   –   |  ✅   |
+| **Brukere:** legge til og slette kunder                             |        –        |   –   |  ✅   |
+| **Varsler:** interessemeldinger og sendte ønsker, «marker som lest» |        –        |   –   |  ✅   |
 
 ---
 
@@ -67,6 +67,26 @@ Gå til **/login**. Admin sendes rett til dashbordet (`/admin`). Kunder kan regi
 4. **Admin** får et varsel («Ny») under `/admin/varsler`. **Kunden** ser status på **Min side**.
 
 Boligønskene lagres i databasen, knyttet til brukeren som er logget inn.
+
+### Telefonnummer ved registrering
+
+**Telefonnummer er påkrevd** når man registrerer seg (og når admin legger inn en bruker). Admin ser det i kundelisten, og kunden ser det på Min side.
+
+### Meld interesse
+
+Under hvert prosjekt på forsiden er en **«Meld interesse»**-knapp:
+
+- **Innlogget kunde:** ingen popup. Navn, e-post og telefon hentes fra kontoen og sendes til admin med en gang, og en kort bekreftelse vises øverst på siden.
+- **Gjest (ikke innlogget):** en popup med prosjektinfo (navn, sted, antall boliger, status og pris) og et skjema med **fullt navn, e-post og telefonnummer**.
+
+**Admin** kan verken melde interesse eller legge til boligønsker: «Meld interesse»-knappene vises ikke for admin, «Legg til boligønske» er grå og låst, og serveren avviser det også.
+
+Felles for alle:
+
+- Samme e-post kan bare melde interesse én gang per prosjekt.
+- Admin får et varsel («Ny») med kontaktinfoen under `/admin/varsler`, og ser **antall interesserte per prosjekt** på dashbordet.
+- Skjemaet har hastighetsgrense mot spam (standard 20 per time per IP, kan endres med `INTEREST_RATE_LIMIT` i `.env`).
+- Interessemeldingene inneholder personopplysninger (navn, e-post, telefon) og lagres i tabellen `interests`. Databasen er ikke i git.
 
 ### Adresser
 
@@ -94,6 +114,8 @@ frontend/
 ```
 
 Design og farger ligger i `frontend/shared/shared.css`.
+
+**Prosjektene på forsiden** («Velg prosjekt») leses fra tabellen `projects` i databasen: navn, sted, status, farger, pris, antall boliger og adressen til prosjektets egen side (`pagePath`). Pris og antall boliger regnes ut fra prosjektets leiligheter når de ligger i `apartments` (nå bare prosjekt D). Endre dem i databasen, ikke i koden.
 
 ---
 

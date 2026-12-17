@@ -4,6 +4,7 @@ const bcrypt = require("bcryptjs");
 const crypto = require("crypto");
 const { ADMIN_ROLE } = require("./admin");
 const { isUniqueViolation, runInTransaction } = require("./database");
+const { normalizePhone, PHONE_ERROR_MESSAGE } = require("./validation");
 
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const MAX_NAME_LENGTH = 100;
@@ -29,7 +30,8 @@ class ProtectedUserError extends Error {
 }
 
 // Klientdata er ikke betrodd: valideres her, uavhengig av nettsidens skjema.
-function parseNewUser(body) {
+// Kunder må ha telefonnummer (requirePhone); admin trenger det ikke.
+function parseNewUser(body, { requirePhone }) {
   const name = typeof body?.name === "string" ? body.name.trim() : "";
   const email =
     typeof body?.email === "string" ? body.email.trim().toLowerCase() : "";
@@ -44,12 +46,20 @@ function parseNewUser(body) {
   ) {
     throw new InvalidUserError("Passordet må være mellom 6 og 72 tegn.");
   }
-  return { name, email, password };
+
+  let phone = null;
+  if (requirePhone || body?.phone) {
+    phone = normalizePhone(body?.phone);
+    if (!phone) throw new InvalidUserError(PHONE_ERROR_MESSAGE);
+  }
+  return { name, email, password, phone };
 }
 
 function createUserRepository(database) {
   async function createUser(input, roleName) {
-    const { name, email, password } = parseNewUser(input);
+    const { name, email, password, phone } = parseNewUser(input, {
+      requirePhone: roleName !== ADMIN_ROLE,
+    });
     const passwordHash = await bcrypt.hash(password, BCRYPT_ROUNDS);
     const userId = crypto.randomUUID();
 
@@ -57,9 +67,9 @@ function createUserRepository(database) {
       runInTransaction(database, () => {
         database
           .prepare(
-            "INSERT INTO users (authUid, id, email, name, password_hash, created_at) VALUES (?, ?, ?, ?, ?, CURRENT_TIMESTAMP)",
+            "INSERT INTO users (authUid, id, email, name, phoneNumber, password_hash, created_at) VALUES (?, ?, ?, ?, ?, ?, CURRENT_TIMESTAMP)",
           )
-          .run(crypto.randomUUID(), userId, email, name, passwordHash);
+          .run(crypto.randomUUID(), userId, email, name, phone, passwordHash);
         database
           .prepare("INSERT INTO roles (id, userId, roleName) VALUES (?, ?, ?)")
           .run(crypto.randomUUID(), userId, roleName);
@@ -69,7 +79,7 @@ function createUserRepository(database) {
       throw error;
     }
 
-    return { id: userId, name, email };
+    return { id: userId, name, email, phone };
   }
 
   // Vanlig kunde (rolle «user»). Brukes av registrering og av admin-siden.
@@ -77,6 +87,24 @@ function createUserRepository(database) {
 
   // Admin. Ikke tilgjengelig fra noe API: bare fra serveroppstart (seedAdmin.js).
   const createAdmin = (input) => createUser(input, ADMIN_ROLE);
+
+  // Navn, e-post og telefon for en innlogget bruker (brukes av «Meld interesse»).
+  // Returnerer null hvis brukeren ikke finnes.
+  function getAccount(userId) {
+    const row = database
+      .prepare("SELECT name, email, phoneNumber FROM users WHERE id = ?")
+      .get(userId);
+    return row ? { name: row.name, email: row.email, phone: row.phoneNumber } : null;
+  }
+
+  // Lagrer telefonnummer på en eksisterende konto (for brukere som registrerte seg
+  // før telefon ble påkrevd).
+  function setPhone(userId, value) {
+    const phone = normalizePhone(value);
+    if (!phone) throw new InvalidUserError(PHONE_ERROR_MESSAGE);
+    database.prepare("UPDATE users SET phoneNumber = ? WHERE id = ?").run(phone, userId);
+    return phone;
+  }
 
   function emailExists(email) {
     return Boolean(
@@ -103,11 +131,19 @@ function createUserRepository(database) {
     });
   }
 
-  return { createCustomer, createAdmin, deleteCustomer, emailExists };
+  return {
+    createCustomer,
+    createAdmin,
+    deleteCustomer,
+    emailExists,
+    getAccount,
+    setPhone,
+  };
 }
 
 module.exports = {
   createUserRepository,
+  EMAIL_PATTERN,
   InvalidUserError,
   DuplicateEmailError,
   UserNotFoundError,

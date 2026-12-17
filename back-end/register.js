@@ -1,6 +1,7 @@
 const registerForm = document.getElementById('register-form');
 const nameInput = document.getElementById('name');
 const emailInput = document.getElementById('email');
+const phoneInput = document.getElementById('phone');
 const passwordInput = document.getElementById('password');
 const confirmPasswordInput = document.getElementById('confirm-password');
 const togglePasswordBtn = document.querySelector('.toggle-password');
@@ -38,10 +39,15 @@ registerForm.addEventListener('submit', async (event) => {
 
   const name = nameInput.value.trim();
   const email = emailInput.value.trim().toLowerCase();
+  const phone = phoneInput.value.trim();
   const password = passwordInput.value;
 
   if (!name) {
     showMessage(errorMessage, 'Skriv inn navnet ditt.');
+    return;
+  }
+  if (!phone) {
+    showMessage(errorMessage, 'Skriv inn telefonnummeret ditt.');
     return;
   }
   if (password !== confirmPasswordInput.value) {
@@ -53,7 +59,7 @@ registerForm.addEventListener('submit', async (event) => {
     const response = await fetch('/api/register', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ name, email, password })
+      body: JSON.stringify({ name, email, phone, password })
     });
     const result = await response.json();
 

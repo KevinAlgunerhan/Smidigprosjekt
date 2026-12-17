@@ -1,11 +1,12 @@
 import House from "./House";
-import { projectPages } from "../data";
 
 export default function Projects({
   projects,
   selectedId,
   selectedProject,
   onSelect,
+  onInterest,
+  canExpressInterest = true,
 }) {
   return (
     <section className="projects" id="prosjekter">
@@ -19,6 +20,15 @@ export default function Projects({
               selected={project.id === selectedId}
               onSelect={onSelect}
             />
+            {canExpressInterest && (
+              <button
+                type="button"
+                className="interest-btn"
+                onClick={() => onInterest(project)}
+              >
+                Meld interesse
+              </button>
+            )}
           </div>
         ))}
       </div>
@@ -50,8 +60,8 @@ export default function Projects({
             <strong>kr {selectedProject.price.toLocaleString("nb-NO")}</strong>
           </div>
 
-          {projectPages[selectedProject.id] ? (
-            <a className="info-btn" href={projectPages[selectedProject.id]}>
+          {selectedProject.page ? (
+            <a className="info-btn" href={selectedProject.page}>
               Se prosjekt
             </a>
           ) : (

@@ -43,6 +43,7 @@
     [
       ["Navn", profile.name],
       ["E-post", profile.email],
+      ["Telefon", profile.phone || "Ikke registrert"],
       ["Registrert", formatDate(profile.createdAt) || "Ukjent"],
     ].forEach(function (pair) {
       var row = el("div");

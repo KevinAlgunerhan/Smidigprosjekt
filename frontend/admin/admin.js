@@ -121,6 +121,7 @@
     row.dataset.search = (customer.name + " " + customer.email).toLowerCase();
     row.appendChild(el("td", "", customer.name));
     row.appendChild(el("td", "", customer.email));
+    row.appendChild(el("td", "", customer.phone || "–"));
     row.appendChild(el("td", "", formatDate(customer.createdAt) || "Ukjent"));
     row.appendChild(el("td", "num", String(customer.wishCount)));
     var status = el("td");
@@ -142,12 +143,50 @@
     return row;
   }
 
+  /* Hvor mange som har meldt interesse for hvert prosjekt (også prosjekter med 0). */
+  function interestOverview(byProject) {
+    var section = el("section");
+    section.appendChild(el("h2", "", "Meldt interesse per prosjekt"));
+
+    var wrap = el("div", "table-wrap");
+    var table = el("table", "compact");
+    var head = el("tr");
+    ["Prosjekt", "Antall interesserte", "Uleste"].forEach(function (title) {
+      head.appendChild(el("th", "", title));
+    });
+    var thead = el("thead");
+    thead.appendChild(head);
+    table.appendChild(thead);
+
+    var tbody = el("tbody");
+    byProject.forEach(function (project) {
+      var row = el("tr");
+      row.appendChild(el("td", "", project.projectName));
+      row.appendChild(el("td", "num", String(project.count)));
+      var unread = el("td", "num");
+      if (project.unread > 0) {
+        unread.appendChild(el("span", "pill new", String(project.unread)));
+      } else {
+        unread.textContent = "–";
+      }
+      row.appendChild(unread);
+      tbody.appendChild(row);
+    });
+    table.appendChild(tbody);
+    wrap.appendChild(table);
+    section.appendChild(wrap);
+    return section;
+  }
+
   function renderDashboard(summary, customers) {
     app.textContent = "";
     app.appendChild(el("h1", "", "Dashbord"));
 
     var stats = el("div", "stats");
     stats.appendChild(statCard("Registrerte kunder", summary.customers));
+    stats.appendChild(
+      statCard("Meldt interesse", summary.interests || 0, "/admin/varsler"),
+    );
     stats.appendChild(
       statCard(
         "Status på sendte boligønsker",
@@ -159,6 +198,8 @@
       statCard("Uleste varsler", summary.unread, "/admin/varsler"),
     );
     app.appendChild(stats);
+
+    app.appendChild(interestOverview(summary.interestsByProject || []));
 
     app.appendChild(el("h2", "", "Kunder"));
 
@@ -178,7 +219,7 @@
     var wrap = el("div", "table-wrap");
     var table = el("table");
     var head = el("tr");
-    ["Navn", "E-post", "Registrert", "Ønsker", "Boligønsker sendt"].forEach(
+    ["Navn", "E-post", "Telefon", "Registrert", "Ønsker", "Boligønsker sendt"].forEach(
       function (title) {
         head.appendChild(el("th", "", title));
       },
@@ -244,6 +285,8 @@
     var nameInput = input("text", "name", "off");
     nameInput.maxLength = 100;
     var emailInput = input("email", "email", "off");
+    var phoneInput = input("tel", "phone", "off");
+    phoneInput.maxLength = 25;
     var passwordInput = input("password", "password", "new-password");
     passwordInput.minLength = 6;
 
@@ -254,6 +297,7 @@
 
     form.appendChild(field("Navn", nameInput));
     form.appendChild(field("E-post", emailInput));
+    form.appendChild(field("Telefonnummer", phoneInput));
     form.appendChild(field("Passord", passwordInput));
     form.appendChild(submit);
     card.appendChild(form);
@@ -267,6 +311,7 @@
       api("POST", "/api/admin/users", {
         name: nameInput.value,
         email: emailInput.value,
+        phone: phoneInput.value,
         password: passwordInput.value,
       })
         .then(function (result) {
@@ -286,6 +331,7 @@
     var row = el("tr");
     row.appendChild(el("td", "", customer.name));
     row.appendChild(el("td", "", customer.email));
+    row.appendChild(el("td", "", customer.phone || "–"));
     row.appendChild(el("td", "", formatDate(customer.createdAt) || "Ukjent"));
     row.appendChild(el("td", "num", String(customer.wishCount)));
 
@@ -346,7 +392,7 @@
     var wrap = el("div", "table-wrap");
     var table = el("table");
     var head = el("tr");
-    ["Navn", "E-post", "Registrert", "Ønsker", ""].forEach(function (title) {
+    ["Navn", "E-post", "Telefon", "Registrert", "Ønsker", ""].forEach(function (title) {
       head.appendChild(el("th", "", title));
     });
     var thead = el("thead");
@@ -425,13 +471,74 @@
     return card;
   }
 
-  function renderNotifications(notifications) {
+  /* Én «Meld interesse» fra forsiden (besøkende trenger ikke være innlogget). */
+  function interestCard(interest, onSeen) {
+    var card = el("article", "notification" + (interest.unread ? " unread" : ""));
+
+    var head = el("div", "notification-head");
+    var who = el("div");
+    who.appendChild(el("h3", "", interest.fullName));
+    who.appendChild(el("span", "muted", interest.projectName));
+    head.appendChild(who);
+
+    var meta = el("div", "notification-meta");
+    if (interest.unread) meta.appendChild(el("span", "pill new", "Ny"));
+    meta.appendChild(
+      el("span", "muted small", "Meldt " + formatDate(interest.createdAt)),
+    );
+    head.appendChild(meta);
+    card.appendChild(head);
+
+    var contact = el("dl", "contact");
+    [
+      ["E-post", interest.email],
+      ["Telefon", interest.phone],
+    ].forEach(function (pair) {
+      var row = el("div");
+      row.appendChild(el("dt", "", pair[0]));
+      row.appendChild(el("dd", "", pair[1]));
+      contact.appendChild(row);
+    });
+    card.appendChild(contact);
+
+    if (interest.unread) {
+      var button = el("button", "btn", "Marker som lest");
+      button.type = "button";
+      button.addEventListener("click", function () {
+        button.disabled = true;
+        api("POST", "/api/admin/interests/" + encodeURIComponent(interest.id) + "/seen")
+          .then(onSeen)
+          .catch(function () {
+            button.disabled = false;
+          });
+      });
+      card.appendChild(button);
+    }
+    return card;
+  }
+
+  function renderNotifications(notifications, interests) {
     app.textContent = "";
     app.appendChild(el("h1", "", "Varsler"));
+
+    app.appendChild(el("h2", "", "Meldt interesse"));
+    app.appendChild(
+      el("p", "muted", "Besøkende som har meldt interesse for et prosjekt på forsiden."),
+    );
+    if (interests.length === 0) {
+      app.appendChild(el("p", "muted", "Ingen har meldt interesse ennå."));
+    } else {
+      var interestList = el("div", "notifications");
+      interests.forEach(function (interest) {
+        interestList.appendChild(interestCard(interest, start));
+      });
+      app.appendChild(interestList);
+    }
+
+    app.appendChild(el("h2", "", "Sendte boligønsker"));
     app.appendChild(
       el("p", "muted", "Kunder som har bekreftet og sendt boligønskene sine."),
     );
-
     if (notifications.length === 0) {
       app.appendChild(
         el("p", "muted", "Ingen har sendt inn boligønsker ennå."),
@@ -458,20 +565,22 @@
         }
         var data =
           page === "varsler"
-            ? "/api/admin/notifications"
-            : "/api/admin/customers";
-        return Promise.all([
-          me.user,
-          api("GET", "/api/admin/summary"),
-          api("GET", data),
-        ]);
+            ? Promise.all([
+                api("GET", "/api/admin/notifications"),
+                api("GET", "/api/admin/interests"),
+              ]).then(function (both) {
+                return { notifications: both[0].notifications, interests: both[1].interests };
+              })
+            : api("GET", "/api/admin/customers");
+        return Promise.all([me.user, api("GET", "/api/admin/summary"), data]);
       })
       .then(function (results) {
         if (!results) return;
         var user = results[0];
         var summary = results[1];
         buildBar(user, summary);
-        if (page === "varsler") renderNotifications(results[2].notifications);
+        if (page === "varsler")
+          renderNotifications(results[2].notifications, results[2].interests);
         else if (page === "brukere")
           renderUsers(
             results[2].customers,

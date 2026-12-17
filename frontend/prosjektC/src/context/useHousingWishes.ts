@@ -11,9 +11,9 @@ import type {
 // serveren, per innlogget bruker. Samme liste vises i prosjekt A, B, C og D.
 
 // Kan brukeren legge til ønsker nå?
-// loading = vet ikke ennå, anonymous = ikke innlogget,
-// locked = listen er bekreftet, open = ja.
-type WishAccess = "loading" | "anonymous" | "locked" | "open";
+// loading = vet ikke ennå, anonymous = ikke innlogget, admin = admin (kan ikke
+// legge til ønsker), locked = listen er bekreftet, open = ja.
+type WishAccess = "loading" | "anonymous" | "admin" | "locked" | "open";
 
 interface SharedWishesApi {
   list: () => HousingWish[];

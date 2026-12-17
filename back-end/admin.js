@@ -18,7 +18,7 @@ function createAdminRepository(database) {
   function listCustomers() {
     return database
       .prepare(
-        `SELECT u.id, u.name, u.email, u.created_at AS createdAt,
+        `SELECT u.id, u.name, u.email, u.phoneNumber AS phone, u.created_at AS createdAt,
                 (SELECT COUNT(*) FROM wishes w WHERE w.userId = u.id) AS wishCount,
                 wl.confirmedAt AS sentAt
          FROM users u
@@ -34,6 +34,7 @@ function createAdminRepository(database) {
         id: row.id,
         name: row.name,
         email: row.email,
+        phone: row.phone,
         createdAt: row.createdAt,
         wishCount: row.wishCount,
         sentAt: row.sentAt,

@@ -10,25 +10,21 @@
   if (window.AluminiumWishes) return;
 
   var MAX_TEXT_LENGTH = 100;
-  /* Samme oppslag som projectPages i frontend/forside/src/data.js. */
-  var PROJECT_PAGES = {
-    A: "/prosjektA",
-    B: "/prosjektB",
-    C: "/prosjektC",
-    D: "/prosjektD",
-  };
 
   /* Hvorfor «legg til boligønske» er låst. Tom tekst = ikke noe å forklare. */
   var ACCESS_MESSAGES = {
     loading: "",
     anonymous: "Du må være innlogget for å legge til boligønsker",
     locked: "Ønskene dine er bekreftet og kan ikke endres",
+    admin: "Admin kan ikke legge til boligønsker",
     open: "",
   };
 
   var listeners = [];
   /* Prosjektnavn fra databasen (/api/projects), så alle sider viser samme navn. */
   var projectNames = {};
+  /* Adressen til hvert prosjekts side, også fra databasen (projects.pagePath). */
+  var projectPages = {};
   var account = { user: null, wishes: [], confirmed: false };
   var sessionReady = false;
   var writeSequence = 0;
@@ -89,10 +85,11 @@
     return Boolean(account.user);
   }
 
-  /* "loading" | "anonymous" | "locked" | "open": om bruker kan legge til ønsker nå. */
+  /* "loading" | "anonymous" | "admin" | "locked" | "open": om bruker kan legge til ønsker nå. */
   function access() {
     if (!sessionReady) return "loading";
     if (!account.user) return "anonymous";
+    if (account.user.role === "admin") return "admin";
     if (account.confirmed) return "locked";
     return "open";
   }
@@ -369,6 +366,7 @@
       userArea.appendChild(el("span", "ab-welcome", "Velkommen, " + account.user.name));
       /* Kunder har «Min side»; admin har dashbordet. */
       var isAdmin = account.user.role === "admin";
+      cartButton.hidden = isAdmin;
       var homeLink = el("a", "ab-login", isAdmin ? "Dashbord" : "Min side");
       homeLink.href = isAdmin ? "/admin" : "/min-side";
       userArea.appendChild(homeLink);
@@ -421,7 +419,7 @@
     info.appendChild(
       el("span", "", projectNames[wish.projectId] || wish.projectName),
     );
-    var page = PROJECT_PAGES[wish.projectId];
+    var page = projectPages[wish.projectId];
     if (page) {
       var link = el("a", "", "Se prosjektet");
       link.href = page;
@@ -521,7 +519,13 @@
     if (!drawer.hidden) renderDrawer();
   }
 
-  /* Navnene er bare pynt: feiler henting, vises navnet som appen lagret. */
+  /* Bare interne adresser slipper gjennom (ingen «javascript:» eller andre nettsteder). */
+  function isInternalPath(value) {
+    return typeof value === "string" && /^\/[A-Za-z0-9_\-\/]*$/.test(value) && value.indexOf("//") === -1;
+  }
+
+  /* Navn og sideadresser kommer fra databasen. Feiler henting, vises navnet appen
+     lagret, og lenker til prosjektsidene utelates. */
   function loadProjectNames() {
     fetch("/api/projects")
       .then(function (response) {
@@ -533,8 +537,12 @@
           if (isValidText(project.id) && isValidText(project.name)) {
             projectNames[project.id] = project.name;
           }
+          if (isValidText(project.id) && isInternalPath(project.page)) {
+            projectPages[project.id] = project.page;
+          }
         });
         refreshUi();
+        notify(); /* så Min side og andre som viser lenkene tegner seg på nytt */
       })
       .catch(function () {
         /* bruker lagret navn */
@@ -569,7 +577,7 @@
     },
     /* Adressen til prosjektets side, eller null. */
     pageFor: function (projectId) {
-      return PROJECT_PAGES[projectId] || null;
+      return projectPages[projectId] || null;
     },
   };
 

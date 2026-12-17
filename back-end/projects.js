@@ -4,9 +4,13 @@ function createProjectRepository(database) {
   function listProjects() {
     const rows = database
       .prepare(
-        // «Pris fra» er laveste pris blant prosjektets leiligheter. Mangler de i
-        // databasen, brukes den lagrede prisen (projects.priceFrom).
-        `SELECT id, name, place, homes, status, wallColor, roofColor,
+        // «Pris fra» og antall boliger kommer fra prosjektets leiligheter. Mangler de i
+        // databasen, brukes de lagrede verdiene (projects.priceFrom og projects.homes).
+        `SELECT id, name, place, status, wallColor, roofColor, pagePath,
+                COALESCE(
+                  NULLIF((SELECT COUNT(*) FROM apartments WHERE apartments.projectId = projects.id), 0),
+                  homes
+                ) AS homes,
                 COALESCE(
                   (SELECT MIN(price) FROM apartments WHERE apartments.projectId = projects.id),
                   priceFrom
@@ -24,6 +28,7 @@ function createProjectRepository(database) {
       status: row.status,
       color: row.wallColor,
       roof: row.roofColor,
+      page: row.pagePath,
     }));
   }
 

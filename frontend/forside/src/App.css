@@ -442,6 +442,184 @@ h1 {
   opacity: 0.75;
 }
 
+/* ---------- «Meld interesse» under hvert hus ---------- */
+.houses > div {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+}
+.interest-btn {
+  border: 0;
+  border-radius: 99px;
+  padding: 10px 22px;
+  background: #0ea5e9;
+  color: #fff;
+  font: inherit;
+  font-weight: 800;
+  cursor: pointer;
+}
+.interest-btn:hover,
+.interest-btn:focus-visible {
+  background: #0284c7;
+}
+
+/* ---------- Melding nederst (innlogget «Meld interesse») ---------- */
+.toast {
+  position: fixed;
+  left: 50%;
+  top: 88px; /* under toppmenyen, så den ikke dekker knappene lenger ned */
+  z-index: 150;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  max-width: min(520px, calc(100% - 32px));
+  padding: 14px 18px;
+  transform: translateX(-50%);
+  border-radius: 99px;
+  background: #dcfce7;
+  color: #14532d;
+  font-weight: 700;
+  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.4);
+  animation: rise 0.35s ease both;
+}
+.toast.error {
+  background: #fee2e2;
+  color: #991b1b;
+}
+.toast button {
+  flex: none;
+  width: 28px;
+  height: 28px;
+  border: 0;
+  border-radius: 50%;
+  background: rgba(0, 0, 0, 0.1);
+  color: inherit;
+  font-size: 18px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+/* ---------- Popup: meld interesse ---------- */
+.dialog-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 200;
+  display: grid;
+  place-items: center;
+  padding: 16px;
+  overflow-y: auto;
+  background: rgba(8, 12, 24, 0.7);
+  backdrop-filter: blur(4px);
+}
+.interest-dialog {
+  position: relative;
+  width: min(480px, 100%);
+  margin: auto;
+  padding: 28px 28px 26px;
+  border-radius: 22px;
+  background: #fff;
+  color: #0f172a;
+  text-align: left;
+  box-shadow: 0 30px 80px rgba(0, 0, 0, 0.5);
+  animation: rise 0.35s ease both;
+}
+.interest-dialog h2 {
+  margin: 0 0 14px;
+  font-size: 26px;
+  font-weight: 800;
+  letter-spacing: -0.5px;
+}
+.dialog-close {
+  position: absolute;
+  top: 14px;
+  right: 14px;
+  width: 36px;
+  height: 36px;
+  border: 0;
+  border-radius: 50%;
+  background: #f1f5f9;
+  color: #0f172a;
+  font-size: 22px;
+  line-height: 1;
+  cursor: pointer;
+}
+.dialog-close:hover {
+  background: #e0f2fe;
+}
+.interest-project {
+  display: grid;
+  gap: 2px;
+  margin-bottom: 16px;
+  padding: 14px 16px;
+  border-radius: 14px;
+  background: #e0f2fe;
+}
+.interest-project strong {
+  font-size: 18px;
+}
+.interest-project span {
+  color: #334155;
+  font-size: 14px;
+}
+.interest-lead {
+  margin: 0 0 14px;
+  color: #64748b;
+}
+.interest-dialog label {
+  display: grid;
+  gap: 6px;
+  margin-bottom: 14px;
+  font-size: 14px;
+  font-weight: 600;
+}
+.interest-dialog input {
+  padding: 12px 16px;
+  border: 1px solid #cbd5e1;
+  border-radius: 99px;
+  font: inherit;
+  font-size: 16px;
+  color: #0f172a;
+}
+.interest-dialog input:focus {
+  outline: none;
+  border-color: #0ea5e9;
+  box-shadow: 0 0 0 3px rgba(14, 165, 233, 0.2);
+}
+.interest-error {
+  margin: 0 0 14px;
+  padding: 10px 14px;
+  border-radius: 12px;
+  background: #fee2e2;
+  color: #b91c1c;
+  font-weight: 600;
+}
+.interest-submit {
+  width: 100%;
+  border: 0;
+  border-radius: 99px;
+  padding: 14px 20px;
+  background: #0ea5e9;
+  color: #fff;
+  font: inherit;
+  font-weight: 800;
+  cursor: pointer;
+}
+.interest-submit:hover:not(:disabled) {
+  background: #0284c7;
+}
+.interest-submit:disabled {
+  opacity: 0.6;
+  cursor: wait;
+}
+.interest-done p {
+  margin: 0 0 16px;
+  padding: 14px 16px;
+  border-radius: 14px;
+  background: #dcfce7;
+  font-weight: 600;
+}
+
 /* ---------- Info om valgt prosjekt ---------- */
 .info {
   display: flex;

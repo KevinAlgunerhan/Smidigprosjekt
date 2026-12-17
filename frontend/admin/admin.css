@@ -200,3 +200,10 @@ tr[hidden] { display: none; }
   .welcome { display: none; }
   main { padding: 24px 16px 40px; }
 }
+
+/* ---------- Interesse ---------- */
+table.compact { min-width: 0; }
+.contact { margin: 12px 0 16px; display: grid; gap: 4px; }
+.contact div { display: flex; flex-wrap: wrap; gap: 4px 12px; }
+.contact dt { width: 70px; color: var(--muted); }
+.contact dd { margin: 0; font-weight: 600; word-break: break-all; }

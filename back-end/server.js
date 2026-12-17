@@ -7,6 +7,12 @@ const path = require("path");
 const { createBuildingRepository } = require("./buildings");
 const { createChatHandler } = require("./chat");
 const { createAdminRepository } = require("./admin");
+const {
+  createInterestRepository,
+  DuplicateInterestError,
+  InvalidInterestError,
+  UnknownProjectError,
+} = require("./interests");
 const { createProfileRepository } = require("./profile");
 const { ensureDefaultAdmin } = require("./seedAdmin");
 const { defaultDatabaseFile, openDatabase } = require("./database");
@@ -137,7 +143,55 @@ const chatRateLimit = createRateLimiter({
   message: "Du har sendt for mange meldinger. Prøv igjen senere.",
 });
 
+// «Meld interesse» krever ikke innlogging, så det har egen hastighetsgrense mot spam.
+const interestRateLimit = createRateLimiter({
+  maxRequests: Number(process.env.INTEREST_RATE_LIMIT || 20),
+  windowMs: 60 * 60 * 1000,
+  message: "Du har sendt for mange forespørsler. Prøv igjen senere.",
+});
+
 const projectRepository = createProjectRepository(database);
+const interestRepository = createInterestRepository(database);
+
+// Innlogget bruker: navn, e-post og telefon hentes fra kontoen (aldri fra klienten), så
+// ingen skjema trengs. Mangler kontoen telefon, må den sendes med og lagres på kontoen.
+// Gjest: alt kommer fra skjemaet og valideres.
+function buildInterestInput(request) {
+  const body = request.body ?? {};
+  const account = request.session.user
+    ? userRepository.getAccount(request.session.user.id)
+    : null;
+  if (!account) return { input: body, options: {} };
+
+  const phone = account.phone || userRepository.setPhone(request.session.user.id, body.phone);
+  return {
+    input: { projectId: body.projectId, fullName: account.name, email: account.email, phone },
+    options: { fromAccount: true },
+  };
+}
+
+app.post("/api/interest", interestRateLimit, (request, response) => {
+  if (isAdminRequest(request)) {
+    response.status(403).json({ error: "Admin kan ikke melde interesse." });
+    return;
+  }
+  try {
+    const { input, options } = buildInterestInput(request);
+    interestRepository.register(input, options);
+    response.status(201).json({ message: "Takk! Vi har mottatt interessen din." });
+  } catch (error) {
+    if (error instanceof InvalidInterestError || error instanceof InvalidUserError) {
+      response.status(400).json({ error: error.message });
+    } else if (error instanceof UnknownProjectError) {
+      response.status(404).json({ error: error.message });
+    } else if (error instanceof DuplicateInterestError) {
+      response.status(409).json({ error: error.message });
+    } else {
+      console.error("Kunne ikke lagre interesse:", error);
+      response.status(500).json({ error: "Kunne ikke sende inn. Prøv igjen senere." });
+    }
+  }
+});
 
 app.get("/api/projects", (request, response) => {
   try {
@@ -202,6 +256,18 @@ function handleWishRequest(operation) {
   };
 }
 
+// Admin håndterer kunder og skal ikke selv legge inn boligønsker eller melde interesse.
+function forbidAdmin(message) {
+  return (request, response, next) => {
+    if (isAdminRequest(request)) {
+      response.status(403).json({ error: message });
+      return;
+    }
+    next();
+  };
+}
+const adminCannotWish = forbidAdmin("Admin kan ikke legge inn boligønsker.");
+
 app.get(
   "/api/wishes",
   requireLogin,
@@ -210,6 +276,7 @@ app.get(
 app.put(
   "/api/wishes",
   requireLogin,
+  adminCannotWish,
   handleWishRequest((userId, body) =>
     wishRepository.replaceWishes(userId, body?.wishes),
   ),
@@ -217,11 +284,13 @@ app.put(
 app.post(
   "/api/wishes/confirm",
   requireLogin,
+  adminCannotWish,
   handleWishRequest((userId) => wishRepository.confirmWishes(userId)),
 );
 app.post(
   "/api/wishes/reset",
   requireLogin,
+  adminCannotWish,
   handleWishRequest((userId) => wishRepository.resetWishes(userId)),
 );
 
@@ -235,7 +304,7 @@ app.get("/api/profile", requireLogin, (request, response) => {
       response.status(401).json({ error: "Logg inn på nytt." });
       return;
     }
-    response.json({ profile });
+    response.json({ profile: { ...profile, isAdmin: isAdminRequest(request) } });
   } catch (error) {
     console.error("Kunne ikke hente profilen:", error);
     response.status(500).json({ error: "Kunne ikke hente profilen." });
@@ -313,8 +382,35 @@ function handleAdminRequest(operation) {
 app.get(
   "/api/admin/summary",
   requireAdmin,
-  handleAdminRequest(() => adminRepository.getSummary()),
+  handleAdminRequest(() => {
+    const summary = adminRepository.getSummary();
+    const interestsByProject = interestRepository.countsByProject();
+    return {
+      ...summary,
+      // «Uleste varsler» = uleste boligønsker + uleste interessemeldinger.
+      unread: summary.unread + interestRepository.unreadCount(),
+      interests: interestsByProject.reduce((sum, project) => sum + project.count, 0),
+      interestsByProject,
+    };
+  }),
 );
+app.get(
+  "/api/admin/interests",
+  requireAdmin,
+  handleAdminRequest(() => ({ interests: interestRepository.list() })),
+);
+app.post("/api/admin/interests/:id/seen", requireAdmin, (request, response) => {
+  try {
+    if (!interestRepository.markSeen(request.params.id)) {
+      response.status(404).json({ error: "Fant ikke meldingen." });
+      return;
+    }
+    response.json({ ok: true });
+  } catch (error) {
+    console.error("Kunne ikke markere interesse:", error);
+    response.status(500).json({ error: "Kunne ikke lagre." });
+  }
+});
 app.get(
   "/api/admin/customers",
   requireAdmin,

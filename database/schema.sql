@@ -51,8 +51,8 @@ CREATE TABLE IF NOT EXISTS settings (
     FOREIGN KEY (userId) REFERENCES users(id) ON DELETE CASCADE
 );
 
--- priceFrom er «pris fra» for prosjekter uten leiligheter i `apartments`.
--- Finnes det leiligheter, brukes laveste pris blant dem i stedet (se back-end/projects.js).
+-- priceFrom og homes gjelder prosjekter uten leiligheter i `apartments`. Finnes det
+-- leiligheter, brukes laveste pris og antallet blant dem i stedet (se back-end/projects.js).
 CREATE TABLE IF NOT EXISTS projects (
     id TEXT NOT NULL PRIMARY KEY,
     name TEXT NOT NULL,
@@ -62,14 +62,25 @@ CREATE TABLE IF NOT EXISTS projects (
     status TEXT NOT NULL,
     wallColor TEXT NOT NULL,
     roofColor TEXT NOT NULL,
-    sortOrder INTEGER NOT NULL DEFAULT 0
+    sortOrder INTEGER NOT NULL DEFAULT 0,
+    pagePath TEXT  -- adressen til prosjektets egen side, f.eks. /prosjektA (NULL = ingen side ennå)
 );
 
-INSERT OR IGNORE INTO projects (id, name, place, homes, priceFrom, status, wallColor, roofColor, sortOrder) VALUES
-    ('A', 'Prosjekt A', 'Oslo', 40, 5000000, 'Kommer snart',   '#fde68a', '#7c2d12', 1),
-    ('B', 'Prosjekt B', 'Oslo', 24, 5000000, 'Salgsstart nå',  '#f4efe6', '#c2410c', 2),
-    ('C', 'Prosjekt C', 'Oslo', 12, 5000000, 'Få igjen',       '#dbeafe', '#1e3a8a', 3),
-    ('D', 'Prosjekt D', 'Oslo', 18, 2900000, 'Salgsstart nå',  '#d1fae5', '#065f46', 4);
+INSERT OR IGNORE INTO projects (id, name, place, homes, priceFrom, status, wallColor, roofColor, sortOrder, pagePath) VALUES
+    ('A', 'Prosjekt A', 'Oslo', 9,  5000000, 'Kommer snart',   '#fde68a', '#7c2d12', 1, '/prosjektA'),
+    ('B', 'Prosjekt B', 'Oslo', 15, 5000000, 'Salgsstart nå',  '#f4efe6', '#c2410c', 2, '/prosjektB'),
+    ('C', 'Prosjekt C', 'Oslo', 12, 5000000, 'Få igjen',       '#dbeafe', '#1e3a8a', 3, '/prosjektC'),
+    ('D', 'Prosjekt D', 'Oslo', 10, 2900000, 'Salgsstart nå',  '#d1fae5', '#065f46', 4, '/prosjektD');
+
+-- Databaser som ble laget før pagePath fantes: fyll inn adressene til de fire sidene.
+UPDATE projects SET pagePath = '/prosjekt' || id
+ WHERE pagePath IS NULL AND id IN ('A', 'B', 'C', 'D');
+
+-- Gamle databaser hadde plassholdere for antall boliger. Rettes bare hvis tallet
+-- ikke er endret siden (manuelle endringer overskrives aldri).
+UPDATE projects SET homes = 9  WHERE id = 'A' AND homes = 40;
+UPDATE projects SET homes = 15 WHERE id = 'B' AND homes = 24;
+UPDATE projects SET homes = 10 WHERE id = 'D' AND homes = 18;
 
 CREATE TABLE IF NOT EXISTS apartments (
     id TEXT NOT NULL PRIMARY KEY,
@@ -195,3 +206,19 @@ CREATE TABLE IF NOT EXISTS admin_seen (
     confirmedAt TEXT NOT NULL,
     FOREIGN KEY (userId) REFERENCES users(id) ON DELETE CASCADE
 );
+
+-- «Meld interesse» fra forsiden. Krever ikke innlogging, så kontaktinfo lagres
+-- her og ikke i users. Samme e-post kan bare melde interesse én gang per prosjekt
+-- (ellers ville antallet interesserte blitt oppblåst). seenAt = når admin så varselet.
+CREATE TABLE IF NOT EXISTS interests (
+    id TEXT NOT NULL PRIMARY KEY,
+    projectId TEXT NOT NULL,
+    fullName TEXT NOT NULL,
+    email TEXT NOT NULL COLLATE NOCASE,
+    phone TEXT NOT NULL,
+    createdAt TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    seenAt TEXT,
+    UNIQUE (projectId, email),
+    FOREIGN KEY (projectId) REFERENCES projects(id) ON DELETE CASCADE
+);
+CREATE INDEX IF NOT EXISTS interests_by_project ON interests (projectId);
