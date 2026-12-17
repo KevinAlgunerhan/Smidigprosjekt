@@ -407,7 +407,9 @@
     document.body.appendChild(drawer);
 
     document.addEventListener("keydown", function (event) {
-      if (event.key === "Escape" && !drawer.hidden) closeCart();
+      if (event.key !== "Escape") return;
+      if (confirmDialog) closeConfirmDialog();
+      else if (!drawer.hidden) closeCart();
     });
   }
 
@@ -496,9 +498,92 @@
       var confirmButton = el("button", "ab-primary", "Bekreft boligønskene");
       confirmButton.type = "button";
       confirmButton.disabled = wishes.length === 0;
-      confirmButton.addEventListener("click", confirm);
+      confirmButton.addEventListener("click", openConfirmDialog);
       drawerBody.appendChild(confirmButton);
     }
+  }
+
+  /* ---------- Pop-up: «Før du sender inn» ----------
+     Alle tre punktene må krysses av før «Send valg» kan trykkes. */
+
+  var confirmDialog = null;
+
+  function closeConfirmDialog() {
+    if (!confirmDialog) return;
+    confirmDialog.remove();
+    confirmDialog = null;
+  }
+
+  function openConfirmDialog() {
+    var count = list().length;
+    if (access() !== "open" || count === 0) return;
+    closeConfirmDialog();
+
+    var overlay = el("div", "ab-modal-overlay");
+    overlay.addEventListener("click", function (event) {
+      if (event.target === overlay) closeConfirmDialog();
+    });
+
+    var box = el("div", "ab-modal");
+    box.setAttribute("role", "dialog");
+    box.setAttribute("aria-modal", "true");
+    box.setAttribute("aria-labelledby", "ab-modal-title");
+
+    var title = el("h2", "", "Før du sender inn");
+    title.id = "ab-modal-title";
+    box.appendChild(title);
+
+    var items = [
+      "Du har valgt " + count + (count === 1 ? " bolig" : " boliger"),
+      "Du har sett kostnadene",
+      "Du forstår prioriteringen",
+    ];
+
+    var sendButton = el("button", "ab-modal-send", "Send valg ✓");
+    sendButton.type = "button";
+    sendButton.disabled = true;
+
+    var checks = [];
+    function updateSend() {
+      sendButton.disabled = !checks.every(function (button) {
+        return button.getAttribute("aria-checked") === "true";
+      });
+    }
+
+    var checklist = el("div", "ab-modal-checklist");
+    items.forEach(function (text) {
+      var item = el("button", "ab-modal-check");
+      item.type = "button";
+      item.setAttribute("role", "checkbox");
+      item.setAttribute("aria-checked", "false");
+      item.appendChild(el("span", "ab-modal-tick", "✓"));
+      item.appendChild(el("span", "", text));
+      item.addEventListener("click", function () {
+        var checked = item.getAttribute("aria-checked") !== "true";
+        item.setAttribute("aria-checked", String(checked));
+        updateSend();
+      });
+      checks.push(item);
+      checklist.appendChild(item);
+    });
+    box.appendChild(checklist);
+
+    sendButton.addEventListener("click", function () {
+      if (sendButton.disabled) return;
+      closeConfirmDialog();
+      confirm();
+    });
+    box.appendChild(sendButton);
+
+    var cancel = el("button", "ab-modal-cancel", "Avbryt");
+    cancel.type = "button";
+    cancel.addEventListener("click", closeConfirmDialog);
+    box.appendChild(cancel);
+
+    overlay.appendChild(box);
+    document.body.appendChild(overlay);
+    confirmDialog = overlay;
+    checks[0].focus();
   }
 
   function openCart() {

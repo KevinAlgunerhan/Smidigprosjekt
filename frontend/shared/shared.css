@@ -379,3 +379,121 @@ html body :is(.pa, .pb, .pc) :is(h1, h2, h3) {
   font-weight: 800;
   letter-spacing: -0.3px;
 }
+
+/* ---------- Pop-up: «Før du sender inn» ---------- */
+.ab-modal-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 110;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  background: rgba(8, 12, 24, 0.6);
+  font-family: var(--ab-font);
+  color: var(--ab-text);
+}
+
+.ab-modal {
+  width: min(380px, 100%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+  padding: 32px 28px 22px;
+  background: #f3f4f6;
+  border-radius: var(--ab-radius-card);
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.35);
+}
+
+.ab-modal h2 {
+  margin: 0 0 4px;
+  font-size: 1.4rem;
+  font-weight: 800;
+}
+
+.ab-modal-checklist {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.ab-modal-check {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  padding: 12px 18px;
+  border: 1px solid var(--ab-border);
+  border-radius: 8px;
+  background: #ffffff;
+  color: var(--ab-text);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition: background 0.15s, border-color 0.15s;
+}
+
+.ab-modal-check:hover {
+  border-color: #b7dfb0;
+}
+
+.ab-modal-tick {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  height: 20px;
+  flex: none;
+  border: 2px solid #9ca3af;
+  border-radius: 4px;
+  font-size: 0.8rem;
+  font-weight: 800;
+  color: transparent;
+}
+
+.ab-modal-check[aria-checked="true"] {
+  background: #dcedd6;
+  border-color: #dcedd6;
+}
+
+.ab-modal-check[aria-checked="true"] .ab-modal-tick {
+  border-color: transparent;
+  color: var(--ab-text);
+}
+
+.ab-modal-send {
+  width: 100%;
+  margin-top: 4px;
+  padding: 12px 20px;
+  border: 0;
+  border-radius: 8px;
+  background: var(--ab-accent);
+  color: #fff;
+  font: inherit;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.ab-modal-send:hover:not(:disabled) {
+  background: var(--ab-accent-hover);
+}
+
+.ab-modal-send:disabled {
+  background: #86858b;
+  cursor: not-allowed;
+}
+
+.ab-modal-cancel {
+  border: 0;
+  background: none;
+  color: var(--ab-muted);
+  font: inherit;
+  font-size: 0.85rem;
+  cursor: pointer;
+}
+
+.ab-modal-cancel:hover {
+  text-decoration: underline;
+}
